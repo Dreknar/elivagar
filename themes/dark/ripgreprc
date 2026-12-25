@@ -1,0 +1,14 @@
+--smart-case
+--hidden
+--glob=!.git/
+--max-columns=300
+--max-columns-preview
+--colors=path:none
+--colors=path:fg:125,167,214
+--colors=line:none
+--colors=line:fg:132,140,148
+--colors=column:none
+--colors=column:fg:132,140,148
+--colors=match:none
+--colors=match:fg:187,159,106
+--colors=match:style:bold

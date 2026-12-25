@@ -1,0 +1,51 @@
+[output]
+compact = true
+
+[style.title]
+color = { hex = "#39699d" }
+background = "default"
+bold = true
+italic = false
+underline = false
+
+[style.description]
+color = { hex = "#000000" }
+background = "default"
+bold = false
+italic = false
+underline = false
+
+[style.bullet]
+color = { hex = "#1e5668" }
+background = "default"
+bold = false
+italic = false
+underline = false
+
+[style.example]
+color = { hex = "#654906" }
+background = "default"
+bold = false
+italic = false
+underline = false
+
+[style.url]
+color = { hex = "#39699d" }
+background = "default"
+bold = false
+italic = false
+underline = true
+
+[style.inline_code]
+color = { hex = "#646c34" }
+background = "default"
+bold = false
+italic = false
+underline = false
+
+[style.placeholder]
+color = { hex = "#78578b" }
+background = "default"
+bold = false
+italic = true
+underline = false

@@ -1,0 +1,50 @@
+{
+  "schemes": [
+    {
+      "name": "Elivagar Dark",
+      "background": "#000000",
+      "foreground": "#d4d6d8",
+      "cursorColor": "#bb9f6a",
+      "selectionBackground": "#193b5f",
+      "black": "#22262a",
+      "red": "#cd6962",
+      "green": "#679971",
+      "yellow": "#a68545",
+      "blue": "#5d8ec4",
+      "purple": "#9d7bb2",
+      "cyan": "#5894a9",
+      "white": "#c5c8cb",
+      "brightBlack": "#848c94",
+      "brightRed": "#de8881",
+      "brightGreen": "#85af8d",
+      "brightYellow": "#c6b391",
+      "brightBlue": "#7da7d6",
+      "brightPurple": "#b396c5",
+      "brightCyan": "#9bbcc8",
+      "brightWhite": "#eeeeef"
+    },
+    {
+      "name": "Elivagar Light",
+      "background": "#ffffff",
+      "foreground": "#000000",
+      "cursorColor": "#654906",
+      "selectionBackground": "#b8c9dd",
+      "black": "#000000",
+      "red": "#832e2c",
+      "green": "#2e5a38",
+      "yellow": "#654906",
+      "blue": "#25507e",
+      "purple": "#5d416e",
+      "cyan": "#1e5668",
+      "white": "#606870",
+      "brightBlack": "#494f56",
+      "brightRed": "#a34440",
+      "brightGreen": "#43744e",
+      "brightYellow": "#81611e",
+      "brightBlue": "#39699d",
+      "brightPurple": "#78578b",
+      "brightCyan": "#327083",
+      "brightWhite": "#848c94"
+    }
+  ]
+}

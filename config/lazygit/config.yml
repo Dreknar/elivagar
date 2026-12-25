@@ -1,0 +1,18 @@
+# Settings only: the colors are in themes/<variant>/lazygit.yml.
+gui:
+  nerdFontsVersion: '3'
+  showFileTree: true
+  border: rounded
+  timeFormat: '2006-01-02'
+  shortTimeFormat: '15:04'
+git:
+  diffRenderers:
+    - command: delta --paging=never
+os:
+  editPreset: ''
+  edit: 'fresh {{filename}}'
+  editAtLine: 'fresh {{filename}}:{{line}}'
+  editInTerminal: true
+update:
+  method: never
+disableStartupPopups: true

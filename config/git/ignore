@@ -1,0 +1,16 @@
+# macOS and editors
+.DS_Store
+*.swp
+.idea/
+.vscode/*.log
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.ruff_cache/
+
+# Secrets and local environments
+.env
+.env.local
+.envrc.local

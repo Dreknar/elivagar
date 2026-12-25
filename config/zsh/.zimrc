@@ -1,0 +1,30 @@
+# zimfw loads the modules in this order. Run `zimfw install` after a change.
+
+# --- Shell behavior
+zmodule environment
+zmodule input
+zmodule termtitle
+zmodule utility
+zmodule archive
+zmodule homebrew
+zmodule fzf
+
+# --- Completion: extra definitions first, fzf-tab right after the completion system
+zmodule zsh-users/zsh-completions --fpath src
+zmodule completion
+zmodule Aloxaf/fzf-tab
+
+# --- Elivagar
+zmodule $ELIVAGAR_HOME/config/zsh/modules/aliases
+zmodule $ELIVAGAR_HOME/config/zsh/modules/git-aliases
+zmodule $ELIVAGAR_HOME/config/zsh/modules/fzf-config
+zmodule $ELIVAGAR_HOME/config/zsh/modules/theme
+zmodule $ELIVAGAR_HOME/config/zsh/modules/python
+zmodule $ELIVAGAR_HOME/config/zsh/modules/tools
+zmodule $ELIVAGAR_HOME/config/zsh/modules/data-tools
+
+# --- Line editor plugins wrap every widget defined above, so they come last
+zmodule MichaelAquilina/zsh-you-should-use
+zmodule zsh-users/zsh-syntax-highlighting
+zmodule zsh-users/zsh-history-substring-search
+zmodule zsh-users/zsh-autosuggestions

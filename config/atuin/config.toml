@@ -1,0 +1,12 @@
+# Local history only: nothing leaves this machine.
+auto_sync = false
+update_check = false
+
+# Enter puts the command on the prompt first, so nothing runs by accident.
+enter_accept = false
+style = "compact"
+inline_height = 20
+show_preview = true
+
+[theme]
+name = "elivagar"

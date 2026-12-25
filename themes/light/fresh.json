@@ -1,0 +1,892 @@
+{
+  "name": "elivagar",
+  "editor": {
+    "bg": [
+      255,
+      255,
+      255
+    ],
+    "fg": [
+      0,
+      0,
+      0
+    ],
+    "cursor": [
+      101,
+      73,
+      6
+    ],
+    "inactive_cursor": [
+      157,
+      164,
+      171
+    ],
+    "selection_bg": [
+      184,
+      201,
+      221
+    ],
+    "current_line_bg": [
+      234,
+      239,
+      245
+    ],
+    "line_number_fg": [
+      157,
+      164,
+      171
+    ],
+    "line_number_bg": [
+      255,
+      255,
+      255
+    ],
+    "gutter_separator_fg": [
+      197,
+      200,
+      203
+    ],
+    "ruler_bg": [
+      238,
+      238,
+      239
+    ],
+    "conflict_ours_bg": [
+      205,
+      215,
+      227
+    ],
+    "conflict_base_bg": [
+      238,
+      238,
+      239
+    ],
+    "conflict_theirs_bg": [
+      220,
+      213,
+      201
+    ],
+    "diff_add_bg": [
+      207,
+      217,
+      208
+    ],
+    "diff_add_highlight_bg": [
+      188,
+      205,
+      190
+    ],
+    "diff_remove_bg": [
+      230,
+      208,
+      205
+    ],
+    "diff_remove_highlight_bg": [
+      227,
+      189,
+      185
+    ],
+    "diff_modify_bg": [
+      220,
+      213,
+      201
+    ],
+    "whitespace_indicator_fg": [
+      197,
+      200,
+      203
+    ],
+    "whitespace_indicator_selected_fg": [
+      157,
+      164,
+      171
+    ],
+    "bracket_match_fg": [
+      101,
+      73,
+      6
+    ],
+    "current_line_number_fg": {
+      "color": [
+        101,
+        73,
+        6
+      ],
+      "modifier": [
+        "bold"
+      ]
+    },
+    "bracket_rainbow_1": [
+      57,
+      105,
+      157
+    ],
+    "indent_rainbow_1": [
+      197,
+      200,
+      203
+    ],
+    "bracket_rainbow_2": [
+      101,
+      73,
+      6
+    ],
+    "indent_rainbow_2": [
+      197,
+      200,
+      203
+    ],
+    "bracket_rainbow_3": [
+      57,
+      114,
+      107
+    ],
+    "indent_rainbow_3": [
+      197,
+      200,
+      203
+    ],
+    "bracket_rainbow_4": [
+      142,
+      80,
+      106
+    ],
+    "indent_rainbow_4": [
+      197,
+      200,
+      203
+    ],
+    "bracket_rainbow_5": [
+      100,
+      108,
+      52
+    ],
+    "indent_rainbow_5": [
+      197,
+      200,
+      203
+    ],
+    "bracket_rainbow_6": [
+      120,
+      87,
+      139
+    ],
+    "indent_rainbow_6": [
+      197,
+      200,
+      203
+    ]
+  },
+  "ui": {
+    "file_explorer_bg": [
+      238,
+      238,
+      239
+    ],
+    "file_explorer_fg": [
+      53,
+      58,
+      63
+    ],
+    "file_explorer_directory_fg": [
+      57,
+      105,
+      157
+    ],
+    "file_explorer_border_fg": [
+      197,
+      200,
+      203
+    ],
+    "file_explorer_border_focused_fg": [
+      57,
+      105,
+      157
+    ],
+    "file_explorer_current_fg": [
+      101,
+      73,
+      6
+    ],
+    "file_explorer_indicator_fg": [
+      96,
+      104,
+      112
+    ],
+    "file_explorer_pinned_bg": [
+      212,
+      214,
+      216
+    ],
+    "file_status_added_fg": [
+      67,
+      116,
+      78
+    ],
+    "file_status_modified_fg": [
+      101,
+      73,
+      6
+    ],
+    "file_status_deleted_fg": [
+      163,
+      68,
+      64
+    ],
+    "file_status_renamed_fg": [
+      57,
+      114,
+      107
+    ],
+    "file_status_untracked_fg": [
+      100,
+      108,
+      52
+    ],
+    "file_status_conflicted_fg": [
+      148,
+      84,
+      45
+    ],
+    "tab_active_fg": [
+      0,
+      0,
+      0
+    ],
+    "tab_active_bg": [
+      255,
+      255,
+      255
+    ],
+    "tab_inactive_fg": [
+      73,
+      79,
+      86
+    ],
+    "tab_inactive_bg": [
+      238,
+      238,
+      239
+    ],
+    "tab_separator_bg": [
+      238,
+      238,
+      239
+    ],
+    "tab_separator_fg": [
+      197,
+      200,
+      203
+    ],
+    "tab_close_hover_fg": [
+      163,
+      68,
+      64
+    ],
+    "tab_hover_bg": [
+      212,
+      214,
+      216
+    ],
+    "tab_drop_zone_bg": [
+      184,
+      201,
+      221
+    ],
+    "tab_drop_zone_border": [
+      57,
+      105,
+      157
+    ],
+    "menu_bg": [
+      238,
+      238,
+      239
+    ],
+    "menu_fg": [
+      53,
+      58,
+      63
+    ],
+    "menu_active_bg": [
+      212,
+      214,
+      216
+    ],
+    "menu_active_fg": [
+      0,
+      0,
+      0
+    ],
+    "menu_dropdown_bg": [
+      238,
+      238,
+      239
+    ],
+    "menu_dropdown_fg": [
+      0,
+      0,
+      0
+    ],
+    "menu_highlight_bg": [
+      184,
+      201,
+      221
+    ],
+    "menu_highlight_fg": [
+      0,
+      0,
+      0
+    ],
+    "menu_border_fg": [
+      197,
+      200,
+      203
+    ],
+    "menu_separator_fg": [
+      197,
+      200,
+      203
+    ],
+    "menu_hover_bg": [
+      212,
+      214,
+      216
+    ],
+    "menu_hover_fg": [
+      0,
+      0,
+      0
+    ],
+    "menu_disabled_fg": [
+      157,
+      164,
+      171
+    ],
+    "menu_disabled_bg": [
+      238,
+      238,
+      239
+    ],
+    "status_bar_fg": [
+      53,
+      58,
+      63
+    ],
+    "status_bar_bg": [
+      238,
+      238,
+      239
+    ],
+    "status_palette_fg": [
+      255,
+      255,
+      255
+    ],
+    "status_palette_bg": [
+      37,
+      80,
+      126
+    ],
+    "status_separator_fg": [
+      197,
+      200,
+      203
+    ],
+    "status_separator_bg": [
+      238,
+      238,
+      239
+    ],
+    "status_lsp_on_fg": [
+      32,
+      66,
+      40
+    ],
+    "status_lsp_on_bg": [
+      238,
+      238,
+      239
+    ],
+    "status_lsp_actionable_fg": [
+      75,
+      53,
+      2
+    ],
+    "status_lsp_actionable_bg": [
+      238,
+      238,
+      239
+    ],
+    "status_warning_indicator_bg": [
+      101,
+      73,
+      6
+    ],
+    "status_warning_indicator_fg": [
+      255,
+      255,
+      255
+    ],
+    "status_warning_indicator_hover_bg": [
+      75,
+      53,
+      2
+    ],
+    "status_warning_indicator_hover_fg": [
+      255,
+      255,
+      255
+    ],
+    "status_error_indicator_bg": [
+      131,
+      46,
+      44
+    ],
+    "status_error_indicator_fg": [
+      255,
+      255,
+      255
+    ],
+    "status_error_indicator_hover_bg": [
+      98,
+      31,
+      30
+    ],
+    "status_error_indicator_hover_fg": [
+      255,
+      255,
+      255
+    ],
+    "prompt_fg": [
+      0,
+      0,
+      0
+    ],
+    "prompt_bg": [
+      238,
+      238,
+      239
+    ],
+    "prompt_selection_fg": [
+      0,
+      0,
+      0
+    ],
+    "prompt_selection_bg": [
+      184,
+      201,
+      221
+    ],
+    "popup_border_fg": [
+      96,
+      104,
+      112
+    ],
+    "popup_bg": [
+      238,
+      238,
+      239
+    ],
+    "popup_text_fg": [
+      0,
+      0,
+      0
+    ],
+    "popup_selection_bg": [
+      184,
+      201,
+      221
+    ],
+    "popup_selection_fg": [
+      0,
+      0,
+      0
+    ],
+    "list_drop_target_bg": [
+      46,
+      90,
+      56
+    ],
+    "text_input_selection_bg": [
+      184,
+      201,
+      221
+    ],
+    "settings_selected_bg": [
+      184,
+      201,
+      221
+    ],
+    "settings_selected_fg": [
+      0,
+      0,
+      0
+    ],
+    "suggestion_bg": [
+      238,
+      238,
+      239
+    ],
+    "suggestion_selected_bg": [
+      184,
+      201,
+      221
+    ],
+    "help_bg": [
+      238,
+      238,
+      239
+    ],
+    "help_fg": [
+      0,
+      0,
+      0
+    ],
+    "help_key_fg": [
+      101,
+      73,
+      6
+    ],
+    "help_separator_fg": [
+      197,
+      200,
+      203
+    ],
+    "help_indicator_fg": [
+      163,
+      68,
+      64
+    ],
+    "help_indicator_bg": [
+      238,
+      238,
+      239
+    ],
+    "inline_code_bg": [
+      212,
+      214,
+      216
+    ],
+    "split_separator_fg": [
+      197,
+      200,
+      203
+    ],
+    "split_separator_hover_fg": [
+      57,
+      105,
+      157
+    ],
+    "scrollbar_track_fg": [
+      238,
+      238,
+      239
+    ],
+    "scrollbar_thumb_fg": [
+      197,
+      200,
+      203
+    ],
+    "scrollbar_track_hover_fg": [
+      212,
+      214,
+      216
+    ],
+    "scrollbar_thumb_hover_fg": [
+      96,
+      104,
+      112
+    ],
+    "compose_margin_bg": [
+      238,
+      238,
+      239
+    ],
+    "blame_header_fg": [
+      0,
+      0,
+      0
+    ],
+    "blame_header_bg": [
+      212,
+      214,
+      216
+    ],
+    "semantic_highlight_bg": [
+      212,
+      214,
+      216
+    ],
+    "tour_step_bg": [
+      205,
+      215,
+      227
+    ],
+    "terminal_bg": [
+      255,
+      255,
+      255
+    ],
+    "terminal_fg": [
+      0,
+      0,
+      0
+    ],
+    "terminal_ansi_black": [
+      0,
+      0,
+      0
+    ],
+    "terminal_ansi_red": [
+      131,
+      46,
+      44
+    ],
+    "terminal_ansi_green": [
+      46,
+      90,
+      56
+    ],
+    "terminal_ansi_yellow": [
+      101,
+      73,
+      6
+    ],
+    "terminal_ansi_blue": [
+      37,
+      80,
+      126
+    ],
+    "terminal_ansi_magenta": [
+      93,
+      65,
+      110
+    ],
+    "terminal_ansi_cyan": [
+      30,
+      86,
+      104
+    ],
+    "terminal_ansi_white": [
+      96,
+      104,
+      112
+    ],
+    "terminal_ansi_bright_black": [
+      73,
+      79,
+      86
+    ],
+    "terminal_ansi_bright_red": [
+      163,
+      68,
+      64
+    ],
+    "terminal_ansi_bright_green": [
+      67,
+      116,
+      78
+    ],
+    "terminal_ansi_bright_yellow": [
+      129,
+      97,
+      30
+    ],
+    "terminal_ansi_bright_blue": [
+      57,
+      105,
+      157
+    ],
+    "terminal_ansi_bright_magenta": [
+      120,
+      87,
+      139
+    ],
+    "terminal_ansi_bright_cyan": [
+      50,
+      112,
+      131
+    ],
+    "terminal_ansi_bright_white": [
+      132,
+      140,
+      148
+    ]
+  },
+  "search": {
+    "match_bg": [
+      210,
+      198,
+      177
+    ],
+    "match_fg": [
+      0,
+      0,
+      0
+    ],
+    "current_match_bg": [
+      101,
+      73,
+      6
+    ],
+    "current_match_fg": [
+      255,
+      255,
+      255
+    ],
+    "label_bg": [
+      37,
+      80,
+      126
+    ],
+    "label_fg": [
+      255,
+      255,
+      255
+    ]
+  },
+  "diagnostic": {
+    "error_fg": [
+      163,
+      68,
+      64
+    ],
+    "error_bg": [
+      230,
+      208,
+      205
+    ],
+    "warning_fg": [
+      101,
+      73,
+      6
+    ],
+    "warning_bg": [
+      220,
+      213,
+      201
+    ],
+    "info_fg": [
+      57,
+      105,
+      157
+    ],
+    "info_bg": [
+      205,
+      215,
+      227
+    ],
+    "hint_fg": [
+      73,
+      79,
+      86
+    ],
+    "hint_bg": [
+      238,
+      238,
+      239
+    ]
+  },
+  "syntax": {
+    "keyword": {
+      "color": [
+        57,
+        105,
+        157
+      ],
+      "modifier": [
+        "bold"
+      ]
+    },
+    "string": [
+      100,
+      108,
+      52
+    ],
+    "comment": {
+      "color": [
+        96,
+        104,
+        112
+      ],
+      "modifier": [
+        "italic"
+      ]
+    },
+    "function": [
+      101,
+      73,
+      6
+    ],
+    "type": [
+      57,
+      114,
+      107
+    ],
+    "variable": [
+      0,
+      0,
+      0
+    ],
+    "variable_builtin": {
+      "color": [
+        112,
+        101,
+        81
+      ],
+      "modifier": [
+        "italic"
+      ]
+    },
+    "constant": {
+      "color": [
+        120,
+        87,
+        139
+      ],
+      "modifier": [
+        "bold"
+      ]
+    },
+    "number": [
+      142,
+      80,
+      106
+    ],
+    "property": [
+      57,
+      105,
+      157
+    ],
+    "attribute": {
+      "color": [
+        117,
+        61,
+        26
+      ],
+      "modifier": [
+        "italic"
+      ]
+    },
+    "operator": [
+      50,
+      112,
+      131
+    ],
+    "punctuation_bracket": [
+      73,
+      79,
+      86
+    ],
+    "punctuation_delimiter": [
+      73,
+      79,
+      86
+    ]
+  },
+  "chrome": {
+    "show_tilde": false,
+    "tab_separator": "│"
+  }
+}

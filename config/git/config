@@ -1,0 +1,52 @@
+# Shared git settings. Identity and settings of one machine belong in config.local.
+[core]
+	pager = delta
+	editor = fresh
+	autocrlf = input
+[interactive]
+	diffFilter = delta --color-only
+[delta]
+	navigate = true
+	line-numbers = true
+	hyperlinks = true
+[diff]
+	algorithm = histogram
+	colorMoved = default
+	mnemonicPrefix = true
+	renames = copies
+[merge]
+	conflictStyle = zdiff3
+[rerere]
+	enabled = true
+[init]
+	defaultBranch = main
+[push]
+	autoSetupRemote = true
+	followTags = true
+[fetch]
+	prune = true
+[pull]
+	rebase = true
+[rebase]
+	autoSquash = true
+	autoStash = true
+	updateRefs = true
+[branch]
+	sort = -committerdate
+[tag]
+	sort = version:refname
+[column]
+	ui = auto
+[commit]
+	verbose = true
+[help]
+	autoCorrect = prompt
+[log]
+	date = iso
+[alias]
+	lg = log --graph --date=short --pretty='format:%C(yellow)%h%C(reset) %C(blue)%ad%C(reset) %C(cyan)%<(14,trunc)%an%C(reset) %s%C(auto)%d'
+	lga = !git lg --all
+[include]
+	path = ~/.local/state/elivagar/theme/delta.gitconfig
+[include]
+	path = config.local

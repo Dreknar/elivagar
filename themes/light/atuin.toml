@@ -1,0 +1,19 @@
+[theme]
+name = "elivagar"
+
+[colors]
+AlertInfo = "#43744e"
+AlertWarn = "#654906"
+AlertError = "#a34440"
+Annotation = "#606870"
+Base = "#000000"
+Guidance = "#1e5668"
+Important = "#654906"
+Title = "#39699d"
+Muted = "#606870"
+SyntaxCommand = "#654906"
+SyntaxFlag = "#706551"
+SyntaxString = "#646c34"
+SyntaxVariable = "#78578b"
+SyntaxOperator = "#327083"
+SyntaxComment = "#606870"

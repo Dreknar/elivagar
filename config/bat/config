@@ -1,0 +1,7 @@
+# The theme comes from BAT_THEME, which follows `elivagar dark` and `elivagar light`.
+--style=numbers,changes,header-filename
+--italic-text=always
+--map-syntax='*.jsonl:JSON'
+--map-syntax='.env.*:DotENV'
+--map-syntax='*.dockerfile:Dockerfile'
+--map-syntax='.zimrc:Bourne Again Shell (bash)'

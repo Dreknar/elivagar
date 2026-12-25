@@ -1,0 +1,29 @@
+no_hint = false
+
+[editor.on_focus]
+prefix = "❯ "
+prefix_style = "fg=#bb9f6a,attr=bold"
+active_char_style = "fg=#000000,bg=#bb9f6a"
+inactive_char_style = "fg=#d4d6d8"
+
+[editor.on_defocus]
+prefix = "❯ "
+prefix_style = "fg=#848c94"
+active_char_style = "fg=#848c94"
+inactive_char_style = "fg=#848c94"
+
+[json.stream]
+indent = 2
+curly_brackets_style = "fg=#b2b6bb"
+square_brackets_style = "fg=#b2b6bb"
+key_style = "fg=#7da7d6"
+string_value_style = "fg=#a0a978"
+number_value_style = "fg=#c990a6"
+boolean_value_style = "fg=#85af8d,attr=bold"
+null_value_style = "fg=#85af8d,attr=bold"
+
+[completion.listbox]
+lines = 5
+cursor = "❯ "
+active_item_style = "fg=#d4d6d8,bg=#193b5f"
+inactive_item_style = "fg=#9da4ab"

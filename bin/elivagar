@@ -1,0 +1,271 @@
+#!/usr/bin/env bash
+# Switches the theme variant, updates the tools, checks the setup and manages Python.
+# Works with the bash 3.2 of macOS.
+set -euo pipefail
+
+STATE="$HOME/.local/state/elivagar"
+DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
+CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+PYTHON_BIN="$DATA_HOME/elivagar/python/bin"
+PYTHON_TOOLS=("sqlfluff" "harlequin[postgres,mysql]")
+FAILURES=0
+
+# The command is a link in ~/.local/bin; follow it to the repository.
+script="${BASH_SOURCE[0]}"
+while [[ -L $script ]]; do
+  target="$(readlink "$script")"
+  [[ $target == /* ]] || target="$(dirname "$script")/$target"
+  script="$target"
+done
+REPOSITORY="$(cd "$(dirname "$script")/.." && pwd)"
+PYTHON_VERSION="$(<"$REPOSITORY/config/uv/.python-version")"
+
+# Nine Realms rune_400, brass_400, leaf_400 and blood_400.
+info() { printf '\033[38;2;122;172;190m==>\033[0m %s\n' "$*"; }
+warn() { printf '\033[38;2;187;159;106m==>\033[0m %s\n' "$*" >&2; }
+pass() { printf '\033[38;2;133;175;141m  ok\033[0m  %s\n' "$*"; }
+fail() {
+  printf '\033[38;2;222;136;129mfail\033[0m  %s\n' "$*"
+  FAILURES=$((FAILURES + 1))
+}
+has() { command -v "$1" >/dev/null 2>&1; }
+
+show_usage() {
+  cat <<'USAGE'
+usage: elivagar <command>
+
+  dark | light | auto        switch the colors; auto follows the system or the terminal
+  update                     update the tools, Python and the zsh plugins
+  doctor                     check links, tools, font and Python
+  python managed             use the Python of Elivagar in the terminal
+  python system              use the Python of the system in the terminal
+  python status              show which Python is active
+USAGE
+}
+
+# ---------------------------------------------------------------- theme
+# Ask the terminal for its background color. The answer also travels through SSH and tmux.
+# The second query, which every terminal answers, ends the wait when the first is unknown.
+ask_terminal() {
+  local settings reply='' character red green blue
+  local answer=']11;rgb:([0-9a-fA-F]{2})[0-9a-fA-F]*/([0-9a-fA-F]{2})[0-9a-fA-F]*/([0-9a-fA-F]{2})'
+  local end='\[\?[0-9;]*c$'
+  { exec 3<>/dev/tty; } 2>/dev/null || return 1
+  settings="$(stty -g <&3)" || return 1
+  stty -echo -icanon min 0 time 10 <&3
+  printf '\033]11;?\033\\\033[c' >&3
+  while [[ ! $reply =~ $end ]] && IFS= read -r -t 1 -n 1 character <&3 && [[ -n $character ]]; do
+    reply+=$character
+  done
+  stty "$settings" <&3
+  exec 3>&-
+  [[ $reply =~ $answer ]] || return 1
+  red=$((16#${BASH_REMATCH[1]})) green=$((16#${BASH_REMATCH[2]})) blue=$((16#${BASH_REMATCH[3]}))
+  if ((red * 299 + green * 587 + blue * 114 > 127500)); then echo light; else echo dark; fi
+}
+
+detect_appearance() {
+  local appearance=''
+  # Over SSH only the terminal knows; this computer may even have no screen.
+  if [[ -z ${SSH_CONNECTION:-} ]]; then
+    if [[ $OSTYPE == darwin* ]]; then
+      # The key exists only while the appearance is dark.
+      defaults read -g AppleInterfaceStyle >/dev/null 2>&1 && echo dark || echo light
+      return
+    fi
+    if has gsettings; then
+      appearance="$(gsettings get org.gnome.desktop.interface color-scheme 2>/dev/null || true)"
+    fi
+  fi
+  case $appearance in
+    *prefer-dark*) echo dark ;;
+    *prefer-light* | *default*) echo light ;;
+    *) ask_terminal || echo dark ;;
+  esac
+}
+
+switch_theme() {
+  local mode=$1 quiet=${2:-} variant=$1
+  [[ $mode == auto ]] && variant="$(detect_appearance)"
+  mkdir -p "$STATE"
+  echo "$mode" >"$STATE/variant"
+  if [[ "$(readlink "$STATE/theme" 2>/dev/null || true)" != "$REPOSITORY/themes/$variant" ]]; then
+    ln -sfn "$REPOSITORY/themes/$variant" "$STATE/theme"
+    # A running tmux server keeps its colors until it reads them again.
+    if has tmux && tmux list-sessions >/dev/null 2>&1; then
+      tmux source-file "$STATE/theme/tmux.conf"
+    fi
+  fi
+  if [[ $quiet != --quiet ]]; then
+    info "theme: $variant (mode: $mode)"
+  fi
+}
+
+# ---------------------------------------------------------------- python
+# uv keeps its Python versions in its own directory. The links below are the only entry point:
+# the python module of zsh puts their directory first in PATH.
+install_python() {
+  local interpreter tool
+  has uv || {
+    warn "uv not found; Python $PYTHON_VERSION was not installed"
+    return 1
+  }
+  uv python install "$PYTHON_VERSION" --managed-python --no-bin
+  uv python upgrade "$PYTHON_VERSION" --managed-python
+  interpreter="$(cd / && uv python find "$PYTHON_VERSION" --managed-python --no-project)"
+  mkdir -p "$PYTHON_BIN" "$STATE"
+  for tool in python python3 "python$PYTHON_VERSION"; do
+    ln -sfn "$interpreter" "$PYTHON_BIN/$tool"
+  done
+  [[ -e $STATE/python ]] || echo managed >"$STATE/python"
+  for tool in "${PYTHON_TOOLS[@]}"; do
+    uv tool install --quiet --upgrade --python "$PYTHON_VERSION" --managed-python "$tool" ||
+      warn "$tool was not installed"
+  done
+  info "python: $("$PYTHON_BIN/python3" --version) in $PYTHON_BIN"
+}
+
+show_python_status() {
+  local mode=managed
+  [[ -r $STATE/python ]] && mode="$(<"$STATE/python")"
+  echo "mode:     $mode"
+  echo "pinned:   $PYTHON_VERSION"
+  if [[ -x $PYTHON_BIN/python3 ]]; then
+    echo "managed:  $("$PYTHON_BIN/python3" --version) ($PYTHON_BIN/python3)"
+  else
+    echo "managed:  not installed (run: elivagar python managed)"
+  fi
+  if [[ -x /usr/bin/python3 ]]; then
+    echo "system:   $(/usr/bin/python3 --version 2>&1) (/usr/bin/python3)"
+  fi
+  echo "active:   $(command -v python3 || echo none)"
+}
+
+manage_python() {
+  case ${1:-status} in
+    managed)
+      [[ -x $PYTHON_BIN/python3 ]] || install_python
+      mkdir -p "$STATE"
+      echo managed >"$STATE/python"
+      info "python: managed ($PYTHON_VERSION)"
+      ;;
+    system)
+      mkdir -p "$STATE"
+      echo system >"$STATE/python"
+      info "python: system"
+      ;;
+    install) install_python ;;
+    status) show_python_status ;;
+    *)
+      show_usage >&2
+      return 2
+      ;;
+  esac
+}
+
+# ---------------------------------------------------------------- update
+update_all() {
+  local zim_home="$DATA_HOME/zim"
+  if has brew; then
+    info "Homebrew packages"
+    brew update --quiet
+    brew bundle install --upgrade --file "$REPOSITORY/Brewfile" || warn "some packages were not updated"
+  fi
+  info "Python $PYTHON_VERSION and its tools"
+  install_python || true
+  if has zsh && [[ -e $zim_home/zimfw.zsh ]]; then
+    info "zsh plugins"
+    # shellcheck disable=SC2016 # expanded by zsh
+    ELIVAGAR_HOME="$REPOSITORY" ZIM_HOME="$zim_home" ZDOTDIR="$CONFIG_HOME/zsh" zsh -fc '
+      zimfw() { source $ZIM_HOME/zimfw.zsh "$@" }
+      zstyle ":zim:zmodule" use git
+      zimfw upgrade -q; zimfw update -q && zimfw compile -q' || warn "the zsh plugins were not updated"
+  fi
+  if has bat; then
+    bat cache --build >/dev/null
+  fi
+  info "done; open a new terminal to use the new versions"
+}
+
+# ---------------------------------------------------------------- doctor
+check_links() {
+  local path target
+  if [[ ! -r $STATE/links ]]; then
+    fail "no record of links; run ./install.sh"
+    return
+  fi
+  while IFS=$'\t' read -r path target _; do
+    # `-` marks a file that the installer only moved away.
+    [[ $target == - ]] && continue
+    if [[ -L $path && $(readlink "$path") == "$target" && -e $path ]]; then
+      pass "$path"
+    else
+      fail "$path should link to $target"
+    fi
+  done <"$STATE/links"
+}
+
+check_tools() {
+  local tool
+  local tools=(
+    oh-my-posh atuin tmux eza bat fd rg fzf zoxide yazi fresh glow git delta lazygit gh betterleaks
+    duckdb csvlens jnv jq yq xh uv ruff ty direnv just shellcheck shfmt hadolint yamlfmt
+    markdownlint-cli2 lazydocker dive btop dust duf doggo hyperfine tldr sqlfluff harlequin
+  )
+  for tool in "${tools[@]}"; do
+    if has "$tool"; then
+      pass "$tool"
+    else
+      fail "$tool is not installed"
+    fi
+  done
+}
+
+check_font() {
+  local directory
+  for directory in "$HOME/Library/Fonts" /Library/Fonts "$DATA_HOME/fonts" /usr/share/fonts /usr/local/share/fonts; do
+    if [[ -d $directory ]] && find "$directory" -name 'MapleMono-NF*' -print 2>/dev/null | grep -q .; then
+      pass "Maple Mono NF in $directory"
+      return
+    fi
+  done
+  fail "font Maple Mono NF is not installed"
+}
+
+run_doctor() {
+  info "theme"
+  if [[ -r $STATE/theme/elivagar.omp.json ]]; then
+    pass "$(basename "$(readlink "$STATE/theme")") (mode: $(cat "$STATE/variant" 2>/dev/null || echo unset))"
+  else
+    fail "no theme; run: elivagar dark"
+  fi
+  info "links"
+  check_links
+  info "tools"
+  check_tools
+  info "font"
+  check_font
+  info "python"
+  if [[ -x $PYTHON_BIN/python3 ]]; then
+    pass "$("$PYTHON_BIN/python3" --version) managed by uv"
+  else
+    fail "Python $PYTHON_VERSION is not installed; run: elivagar python managed"
+  fi
+  if ((FAILURES)); then
+    warn "$FAILURES checks failed"
+    return 1
+  fi
+  info "everything works"
+}
+
+case ${1:-} in
+  dark | light | auto) switch_theme "$@" ;;
+  update) update_all ;;
+  doctor) run_doctor ;;
+  python) manage_python "${2:-}" ;;
+  help | --help | -h) show_usage ;;
+  *)
+    show_usage >&2
+    exit 2
+    ;;
+esac

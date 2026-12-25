@@ -1,0 +1,11 @@
+{
+  "theme": "elivagar.json",
+  "check_for_updates": false,
+  "self_update": false,
+  "editor": {
+    "nerd_font_icons": true,
+    "rulers": [120],
+    "trim_trailing_whitespace_on_save": true,
+    "ensure_final_newline_on_save": true
+  }
+}

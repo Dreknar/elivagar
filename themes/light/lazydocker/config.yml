@@ -1,0 +1,15 @@
+gui:
+  returnImmediately: true
+  theme:
+    activeBorderColor:
+      - '#654906'
+      - bold
+    inactiveBorderColor:
+      - '#606870'
+    selectedLineBgColor:
+      - '#b8c9dd'
+    optionsTextColor:
+      - '#39699d'
+logs:
+  since: '60m'
+  tail: '300'

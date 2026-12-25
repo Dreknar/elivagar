@@ -1,0 +1,152 @@
+{
+  "$schema": "https://raw.githubusercontent.com/JanDeDobbeleer/oh-my-posh/main/themes/schema.json",
+  "version": 4,
+  "final_space": false,
+  "streaming": 100,
+  "palette": {
+    "ink": "#000000",
+    "path": "#b7cbd3",
+    "git": "#7aacbe",
+    "environment": "#5d8ec4",
+    "prompt": "#bb9f6a",
+    "changes": "#ce9473",
+    "container": "#969fd3",
+    "remote": "#c990a6",
+    "duration": "#9da4ab",
+    "error": "#de8881",
+    "muted": "#848c94"
+  },
+  "blocks": [
+    {
+      "type": "prompt",
+      "alignment": "left",
+      "newline": true,
+      "segments": [
+        {
+          "type": "session",
+          "style": "diamond",
+          "leading_diamond": "",
+          "trailing_diamond": " ",
+          "foreground": "p:ink",
+          "background": "p:remote",
+          "template": "{{ if .SSHSession }}{{ .UserName }}@{{ .HostName }}{{ end }}"
+        },
+        {
+          "type": "path",
+          "style": "diamond",
+          "leading_diamond": "",
+          "trailing_diamond": " ",
+          "foreground": "p:ink",
+          "background": "p:path",
+          "template": "{{ .Path }}{{ if not .Writable }} {{ end }}",
+          "options": {
+            "style": "agnoster_git",
+            "max_width": 48,
+            "folder_icon": "…"
+          }
+        },
+        {
+          "type": "git",
+          "style": "diamond",
+          "leading_diamond": "",
+          "trailing_diamond": "",
+          "foreground": "p:ink",
+          "background": "p:git",
+          "template": " {{ .HEAD }}{{ if gt .Ahead 0 }} ↑{{ .Ahead }}{{ end }}{{ if gt .Behind 0 }} ↓{{ .Behind }}{{ end }}<p:git,transparent> </>{{ $staged := add .Staging.Added .Staging.Modified .Staging.Deleted }}{{ $modified := add .Working.Modified .Working.Deleted }}{{ $parts := list }}{{ if gt $staged 0 }}{{ $parts = append $parts (printf \"+%d\" $staged) }}{{ end }}{{ if gt $modified 0 }}{{ $parts = append $parts (printf \"~%d\" $modified) }}{{ end }}{{ if gt .Working.Untracked 0 }}{{ $parts = append $parts (printf \"?%d\" .Working.Untracked) }}{{ end }}{{ if gt .Working.Unmerged 0 }}{{ $parts = append $parts (printf \"!%d\" .Working.Unmerged) }}{{ end }}{{ $color := \"changes\" }}{{ if gt .Working.Unmerged 0 }}{{ $color = \"error\" }}{{ end }}{{ if $parts }}<p:{{ $color }},transparent></><p:ink,p:{{ $color }}>{{ join \" \" $parts }}</><p:{{ $color }},transparent></>{{ end }}",
+          "placeholder": " …<p:git,transparent> </>",
+          "options": {
+            "native_status": true,
+            "branch_icon": ""
+          }
+        }
+      ]
+    },
+    {
+      "type": "prompt",
+      "alignment": "right",
+      "overflow": "hide",
+      "segments": [
+        {
+          "type": "python",
+          "style": "diamond",
+          "leading_diamond": " ",
+          "trailing_diamond": "",
+          "foreground": "p:ink",
+          "background": "p:environment",
+          "template": " {{ if .Venv }}{{ .Venv }} {{ end }}{{ if .Error }}?{{ else }}{{ .Major }}.{{ .Minor }}{{ end }}",
+          "placeholder": "",
+          "options": {
+            "display_mode": "context",
+            "folder_name_fallback": false,
+            "default_venv_names": [],
+            "tooling": [
+              "python",
+              "python3"
+            ]
+          }
+        },
+        {
+          "type": "docker",
+          "style": "diamond",
+          "leading_diamond": " ",
+          "trailing_diamond": "",
+          "foreground": "p:ink",
+          "background": "p:container",
+          "template": "{{ if ne .Context \"default\" }} {{ .Context }}{{ end }}",
+          "placeholder": ""
+        },
+        {
+          "type": "executiontime",
+          "style": "diamond",
+          "leading_diamond": " ",
+          "trailing_diamond": "",
+          "foreground": "p:ink",
+          "background": "p:duration",
+          "template": " {{ .FormattedMs }}",
+          "options": {
+            "threshold": 2000,
+            "style": "austin"
+          }
+        }
+      ]
+    },
+    {
+      "type": "prompt",
+      "alignment": "left",
+      "newline": true,
+      "segments": [
+        {
+          "type": "status",
+          "style": "diamond",
+          "leading_diamond": "",
+          "trailing_diamond": " ",
+          "foreground": "p:ink",
+          "background": "p:error",
+          "template": "{{ .Code }}"
+        },
+        {
+          "type": "text",
+          "style": "plain",
+          "foreground": "p:prompt",
+          "foreground_templates": [
+            "{{ if gt .Code 0 }}p:error{{ end }}"
+          ],
+          "template": "❯ "
+        }
+      ]
+    }
+  ],
+  "transient_prompt": {
+    "foreground": "p:prompt",
+    "foreground_templates": [
+      "{{ if gt .Code 0 }}p:error{{ else }}p:prompt{{ end }}"
+    ],
+    "background": "transparent",
+    "template": "❯ "
+  },
+  "secondary_prompt": {
+    "foreground": "p:muted",
+    "background": "transparent",
+    "template": "∙ "
+  }
+}

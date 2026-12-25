@@ -1,0 +1,6 @@
+.prompt '❯ ' '∙ '
+.highlight_colors keyword blue bold
+.highlight_colors string_constant green
+.highlight_colors numeric_constant magenta
+.highlight_colors prompt yellow bold
+.maxrows 60
