@@ -2,28 +2,28 @@ no_hint = false
 
 [editor.on_focus]
 prefix = "❯ "
-prefix_style = "fg=#bb9f6a,attr=bold"
-active_char_style = "fg=#000000,bg=#bb9f6a"
-inactive_char_style = "fg=#d4d6d8"
+prefix_style = "fg=#c3ab7c,attr=bold"
+active_char_style = "fg=#0d141d,bg=#c3ab7c"
+inactive_char_style = "fg=#dcdee0"
 
 [editor.on_defocus]
 prefix = "❯ "
-prefix_style = "fg=#848c94"
-active_char_style = "fg=#848c94"
-inactive_char_style = "fg=#848c94"
+prefix_style = "fg=#9199a2"
+active_char_style = "fg=#9199a2"
+inactive_char_style = "fg=#9199a2"
 
 [json.stream]
 indent = 2
-curly_brackets_style = "fg=#b2b6bb"
-square_brackets_style = "fg=#b2b6bb"
-key_style = "fg=#7da7d6"
-string_value_style = "fg=#a0a978"
-number_value_style = "fg=#c990a6"
-boolean_value_style = "fg=#85af8d,attr=bold"
-null_value_style = "fg=#85af8d,attr=bold"
+curly_brackets_style = "fg=#babfc5"
+square_brackets_style = "fg=#babfc5"
+key_style = "fg=#8cb1dc"
+string_value_style = "fg=#abb388"
+number_value_style = "fg=#d19daf"
+boolean_value_style = "fg=#c89fbf,attr=bold"
+null_value_style = "fg=#c89fbf,attr=bold"
 
 [completion.listbox]
 lines = 5
 cursor = "❯ "
-active_item_style = "fg=#d4d6d8,bg=#193b5f"
-inactive_item_style = "fg=#9da4ab"
+active_item_style = "fg=#dcdee0,bg=#234060"
+inactive_item_style = "fg=#a8afb7"

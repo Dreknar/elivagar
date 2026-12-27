@@ -21,11 +21,11 @@ REPOSITORY="$(cd "$(dirname "$script")/.." && pwd)"
 PYTHON_VERSION="$(<"$REPOSITORY/config/uv/.python-version")"
 
 # Nine Realms rune_400, brass_400, leaf_400 and blood_400.
-info() { printf '\033[38;2;122;172;190m==>\033[0m %s\n' "$*"; }
-warn() { printf '\033[38;2;187;159;106m==>\033[0m %s\n' "$*" >&2; }
-pass() { printf '\033[38;2;133;175;141m  ok\033[0m  %s\n' "$*"; }
+info() { printf '\033[38;2;137;182;198m==>\033[0m %s\n' "$*"; }
+warn() { printf '\033[38;2;195;171;124m==>\033[0m %s\n' "$*" >&2; }
+pass() { printf '\033[38;2;146;185;155m  ok\033[0m  %s\n' "$*"; }
 fail() {
-  printf '\033[38;2;222;136;129mfail\033[0m  %s\n' "$*"
+  printf '\033[38;2;225;152;146mfail\033[0m  %s\n' "$*"
   FAILURES=$((FAILURES + 1))
 }
 has() { command -v "$1" >/dev/null 2>&1; }

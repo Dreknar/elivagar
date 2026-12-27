@@ -2,49 +2,49 @@
 compact = true
 
 [style.title]
-color = { hex = "#7da7d6" }
+color = { hex = "#8cb1dc" }
 background = "default"
 bold = true
 italic = false
 underline = false
 
 [style.description]
-color = { hex = "#d4d6d8" }
+color = { hex = "#dcdee0" }
 background = "default"
 bold = false
 italic = false
 underline = false
 
 [style.bullet]
-color = { hex = "#9bbcc8" }
+color = { hex = "#a5c5d0" }
 background = "default"
 bold = false
 italic = false
 underline = false
 
 [style.example]
-color = { hex = "#bb9f6a" }
+color = { hex = "#c3ab7c" }
 background = "default"
 bold = false
 italic = false
 underline = false
 
 [style.url]
-color = { hex = "#7da7d6" }
+color = { hex = "#8cb1dc" }
 background = "default"
 bold = false
 italic = false
 underline = true
 
 [style.inline_code]
-color = { hex = "#a0a978" }
+color = { hex = "#abb388" }
 background = "default"
 bold = false
 italic = false
 underline = false
 
 [style.placeholder]
-color = { hex = "#b396c5" }
+color = { hex = "#bca3cc" }
 background = "default"
 bold = false
 italic = true

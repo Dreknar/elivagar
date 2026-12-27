@@ -2,7 +2,7 @@
 compact = true
 
 [style.title]
-color = { hex = "#39699d" }
+color = { hex = "#456f9c" }
 background = "default"
 bold = true
 italic = false
@@ -16,35 +16,35 @@ italic = false
 underline = false
 
 [style.bullet]
-color = { hex = "#1e5668" }
+color = { hex = "#2c5b6b" }
 background = "default"
 bold = false
 italic = false
 underline = false
 
 [style.example]
-color = { hex = "#654906" }
+color = { hex = "#67501e" }
 background = "default"
 bold = false
 italic = false
 underline = false
 
 [style.url]
-color = { hex = "#39699d" }
+color = { hex = "#456f9c" }
 background = "default"
 bold = false
 italic = false
 underline = true
 
 [style.inline_code]
-color = { hex = "#646c34" }
+color = { hex = "#697141" }
 background = "default"
 bold = false
 italic = false
 underline = false
 
 [style.placeholder]
-color = { hex = "#78578b" }
+color = { hex = "#7b5f8c" }
 background = "default"
 bold = false
 italic = true

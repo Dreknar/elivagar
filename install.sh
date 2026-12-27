@@ -42,8 +42,8 @@ for argument in "$@"; do
 done
 
 # Nine Realms rune_400 and brass_400.
-info() { printf '\033[38;2;122;172;190m==>\033[0m %s\n' "$*"; }
-warn() { printf '\033[38;2;187;159;106m==>\033[0m %s\n' "$*" >&2; }
+info() { printf '\033[38;2;137;182;198m==>\033[0m %s\n' "$*"; }
+warn() { printf '\033[38;2;195;171;124m==>\033[0m %s\n' "$*" >&2; }
 has() { command -v "$1" >/dev/null 2>&1; }
 
 # Run a command, or only print it with --dry-run.

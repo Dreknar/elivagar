@@ -2,11 +2,11 @@
   "document": {
     "block_prefix": "\n",
     "block_suffix": "\n",
-    "color": "#d4d6d8",
+    "color": "#dcdee0",
     "margin": 2
   },
   "block_quote": {
-    "color": "#aca28f",
+    "color": "#b5ad9e",
     "italic": true,
     "indent": 1,
     "indent_token": "│ "
@@ -16,7 +16,7 @@
     "level_indent": 2
   },
   "heading": {
-    "color": "#7da7d6",
+    "color": "#8cb1dc",
     "bold": true,
     "block_suffix": "\n"
   },
@@ -25,7 +25,7 @@
     "suffix": " ",
     "bold": true,
     "color": "#ffffff",
-    "background_color": "#39699d"
+    "background_color": "#456f9c"
   },
   "text": {},
   "strikethrough": {
@@ -38,7 +38,7 @@
     "bold": true
   },
   "hr": {
-    "color": "#353a3f",
+    "color": "#42556e",
     "format": "\n--------\n"
   },
   "item": {
@@ -52,119 +52,119 @@
     "unticked": "[ ] "
   },
   "link": {
-    "color": "#7da7d6",
+    "color": "#8cb1dc",
     "underline": true
   },
   "link_text": {
-    "color": "#9bbcc8",
+    "color": "#a5c5d0",
     "bold": true
   },
   "image": {
-    "color": "#7da7d6",
+    "color": "#8cb1dc",
     "underline": true
   },
   "image_text": {
-    "color": "#848c94",
+    "color": "#9199a2",
     "format": "Image: {{.text}} →"
   },
   "code": {
     "prefix": " ",
     "suffix": " ",
-    "color": "#b4ba9a",
-    "background_color": "#101316"
+    "color": "#bcc3a4",
+    "background_color": "#141c27"
   },
   "code_block": {
-    "color": "#d4d6d8",
+    "color": "#dcdee0",
     "margin": 2,
     "chroma": {
       "text": {
-        "color": "#d4d6d8"
+        "color": "#dcdee0"
       },
       "comment": {
-        "color": "#848c94",
+        "color": "#9199a2",
         "italic": true
       },
       "comment_preproc": {
-        "color": "#bb7851",
+        "color": "#cda67d",
         "italic": true
       },
       "keyword": {
-        "color": "#7da7d6",
+        "color": "#8cb1dc",
         "bold": true
       },
       "keyword_reserved": {
-        "color": "#7da7d6",
+        "color": "#8cb1dc",
         "bold": true
       },
       "keyword_namespace": {
-        "color": "#7da7d6",
+        "color": "#8cb1dc",
         "bold": true
       },
       "keyword_type": {
-        "color": "#7eaea7",
+        "color": "#8cb8b1",
         "italic": true
       },
       "keyword_constant": {
-        "color": "#85af8d",
+        "color": "#c89fbf",
         "bold": true,
         "italic": true
       },
       "operator": {
-        "color": "#7aacbe"
+        "color": "#89b6c6"
       },
       "punctuation": {
-        "color": "#b2b6bb"
+        "color": "#babfc5"
       },
       "name": {
-        "color": "#d4d6d8"
+        "color": "#dcdee0"
       },
       "name_builtin": {
-        "color": "#bb9f6a",
+        "color": "#b0a6d6",
         "italic": true
       },
       "name_tag": {
-        "color": "#7da7d6"
+        "color": "#8cb1dc"
       },
       "name_attribute": {
-        "color": "#bb9f6a",
+        "color": "#c3ab7c",
         "italic": true
       },
       "name_class": {
-        "color": "#7eaea7",
+        "color": "#8cb8b1",
         "bold": true
       },
       "name_constant": {
-        "color": "#b396c5",
+        "color": "#bca3cc",
         "bold": true
       },
       "name_variable": {
-        "color": "#d4d6d8"
+        "color": "#dcdee0"
       },
       "name_decorator": {
-        "color": "#bb7851",
+        "color": "#cda67d",
         "italic": true
       },
       "name_function": {
-        "color": "#bb9f6a"
+        "color": "#c3ab7c"
       },
       "literal_number": {
-        "color": "#c990a6"
+        "color": "#d19daf"
       },
       "literal_date": {
-        "color": "#9bbcc8"
+        "color": "#a5c5d0"
       },
       "literal_string": {
-        "color": "#a0a978"
+        "color": "#abb388"
       },
       "literal_string_escape": {
-        "color": "#d4ac96",
+        "color": "#dcb5a3",
         "bold": true
       },
       "generic_deleted": {
-        "color": "#de8881"
+        "color": "#e19892"
       },
       "generic_inserted": {
-        "color": "#85af8d"
+        "color": "#92b99b"
       }
     }
   },

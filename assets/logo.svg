@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-labelledby="t">
   <title id="t">Elivagar</title>
-  <rect x="5" y="5" width="118" height="118" rx="31.4" fill="#101316" stroke="#353a3f" stroke-width="2"/>
-  <path fill="none" stroke="#b7cbd3" stroke-width="11" stroke-linecap="round" d="M24 40C29.17 36.07 34.33 32.5 39.5 32.5C44.67 32.5 49.83 36.07 55 40C60.17 43.93 65.33 47.5 70.5 47.5C75.67 47.5 80.83 43.93 86 40"/>
-  <path fill="none" stroke="#7aacbe" stroke-width="11" stroke-linecap="round" d="M24 64C29.17 60.07 34.33 56.5 39.5 56.5C44.67 56.5 49.83 60.07 55 64C60.17 67.93 65.33 71.5 70.5 71.5C75.67 71.5 80.83 67.93 86 64"/>
-  <path fill="none" stroke="#5d8ec4" stroke-width="11" stroke-linecap="round" d="M24 88C29.17 84.07 34.33 80.5 39.5 80.5C44.67 80.5 49.83 84.07 55 88C60.17 91.93 65.33 95.5 70.5 95.5C75.67 95.5 80.83 91.93 86 88"/>
-  <circle cx="103" cy="88" r="8.5" fill="#bb9f6a"/>
+  <rect x="5" y="5" width="118" height="118" rx="31.4" fill="#141c27" stroke="#42556e" stroke-width="2"/>
+  <path fill="none" stroke="#c0d3da" stroke-width="11" stroke-linecap="round" d="M24 40C29.17 36.07 34.33 32.5 39.5 32.5C44.67 32.5 49.83 36.07 55 40C60.17 43.93 65.33 47.5 70.5 47.5C75.67 47.5 80.83 43.93 86 40"/>
+  <path fill="none" stroke="#89b6c6" stroke-width="11" stroke-linecap="round" d="M24 64C29.17 60.07 34.33 56.5 39.5 56.5C44.67 56.5 49.83 60.07 55 64C60.17 67.93 65.33 71.5 70.5 71.5C75.67 71.5 80.83 67.93 86 64"/>
+  <path fill="none" stroke="#719ccc" stroke-width="11" stroke-linecap="round" d="M24 88C29.17 84.07 34.33 80.5 39.5 80.5C44.67 80.5 49.83 84.07 55 88C60.17 91.93 65.33 95.5 70.5 95.5C75.67 95.5 80.83 91.93 86 88"/>
+  <circle cx="103" cy="88" r="8.5" fill="#c3ab7c"/>
 </svg>

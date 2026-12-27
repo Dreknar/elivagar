@@ -4,17 +4,17 @@
   "final_space": false,
   "streaming": 100,
   "palette": {
-    "ink": "#000000",
-    "path": "#b7cbd3",
-    "git": "#7aacbe",
-    "environment": "#5d8ec4",
-    "prompt": "#bb9f6a",
-    "changes": "#ce9473",
-    "container": "#969fd3",
-    "remote": "#c990a6",
-    "duration": "#9da4ab",
-    "error": "#de8881",
-    "muted": "#848c94"
+    "ink": "#0d141d",
+    "path": "#c0d3da",
+    "git": "#89b6c6",
+    "environment": "#719ccc",
+    "prompt": "#c3ab7c",
+    "changes": "#d6a086",
+    "container": "#a2abd9",
+    "remote": "#d19daf",
+    "duration": "#a8afb7",
+    "error": "#e19892",
+    "muted": "#9199a2"
   },
   "blocks": [
     {

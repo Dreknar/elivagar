@@ -2,7 +2,17 @@
 
 Versions follow [Semantic Versioning](https://semver.org).
 
-## 1.0.0 - Unreleased
+## 1.1.0 - Unreleased
+
+- Colors of Nine Realms 1.1.0 in every theme, the logo and the prompt: lighter and less saturated.
+- The dark variant sits on near-black navy, `#0d141d`, instead of pure black.
+- Line numbers, command suggestions and frames are easier to see.
+- New hues: settings files in amber, archives in brown, true and false in heather, built-in functions in blue violet.
+- The install command has the real address of the repository.
+- The scripts are executable again after `git clone`.
+- For Windows Terminal, copy `themes/windows_terminal.json` to Windows again.
+
+## 1.0.0 - 2026-12-25
 
 - Independent repository for macOS and Linux.
 - Colors of Nine Realms, dark and light, for the logo, the prompt and the tools. The themes are part of the repository.

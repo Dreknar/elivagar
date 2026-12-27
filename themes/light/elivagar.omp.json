@@ -5,16 +5,16 @@
   "streaming": 100,
   "palette": {
     "ink": "#ffffff",
-    "path": "#123f4d",
-    "git": "#327083",
-    "environment": "#39699d",
-    "prompt": "#654906",
-    "changes": "#94542d",
-    "container": "#59629a",
-    "remote": "#8e506a",
-    "duration": "#606870",
-    "error": "#a34440",
-    "muted": "#606870"
+    "path": "#1f4450",
+    "git": "#407486",
+    "environment": "#456f9c",
+    "prompt": "#67501e",
+    "changes": "#945b3f",
+    "container": "#5f6899",
+    "remote": "#90586d",
+    "duration": "#656d75",
+    "error": "#9f514e",
+    "muted": "#656d75"
   },
   "blocks": [
     {

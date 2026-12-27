@@ -17,7 +17,7 @@ For an interactive tour, download the repository and open `presentation/index.ht
 ## Install
 
 ```sh
-git clone <repository> ~/elivagar
+git clone https://github.com/Dreknar/elivagar ~/elivagar
 cd ~/elivagar
 ./install.sh --dry-run   # shows every step and changes nothing
 ./install.sh
