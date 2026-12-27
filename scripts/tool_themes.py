@@ -4,12 +4,12 @@ from color_roles import split_channels
 # File groups: accent, extensions. Used by LS_COLORS, which also colors fd, fzf-tab and completion.
 FILE_GROUPS = {
     "olive": "csv tsv parquet xlsx ods",
-    "gold": "json jsonl yaml yml toml ini cfg conf env",
+    "settings": "json jsonl yaml yml toml ini cfg conf env",
     "blue": "py ipynb sql sh bash zsh js ts go rs",
     "bone": "md txt rst pdf docx",
     "rose": "png jpg jpeg webp gif svg ico mp4 mkv mov",
     "violet": "mp3 flac ogg wav",
-    "red": "zip tar gz bz2 xz zst 7z rar deb rpm dmg",
+    "archive": "zip tar gz bz2 xz zst 7z rar deb rpm dmg",
     "muted": "log bak tmp lock pyc swp",
 }
 
@@ -32,8 +32,8 @@ def build_shell(colors):
     fzf = {
         "fg": "text_muted", "bg": "-1", "hl": "gold", "fg+": "text", "bg+": "selection", "hl+": "gold",
         "gutter": "-1", "prompt": "prompt", "pointer": "prompt", "marker": "green", "spinner": "git",
-        "info": "muted", "header": "ice", "border": "border_subtle", "separator": "border_subtle",
-        "scrollbar": "border", "label": "text_subtle", "query": "text", "preview-border": "border_subtle",
+        "info": "muted", "header": "ice", "border": "line", "separator": "line",
+        "scrollbar": "border", "label": "text_subtle", "query": "text", "preview-border": "line",
     }
     fzf_colors = ",".join(f"{key}:{name if name == '-1' else colors[name]}" for key, name in fzf.items())
     highlights = {
@@ -71,13 +71,13 @@ def build_shell(colors):
         "comment": f"fg={colors['muted']}",
     }
     # null, false, true, numbers, strings, arrays, objects, object keys
-    jq_names = ("muted", "green", "green", "rose", "olive", "text_muted", "text_muted", "blue")
+    jq_names = ("muted", "boolean", "boolean", "rose", "olive", "text_muted", "text_muted", "blue")
     lines = [
         f"export BAT_THEME='{colors.title}'",
         f"export LS_COLORS='{':'.join(entries)}'",
         f"export JQ_COLORS='{':'.join(rgb(colors[name]) for name in jq_names)}'",
         f"ELIVAGAR_FZF_COLORS='--color={colors.variant},{fzf_colors}'",
-        f"ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg={colors['text_disabled']}'",
+        f"ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg={colors['muted']}'",
         f"HISTORY_SUBSTRING_SEARCH_HIGHLIGHT_FOUND='fg={colors['text']},bg={colors['selection']}'",
         f"HISTORY_SUBSTRING_SEARCH_HIGHLIGHT_NOT_FOUND='fg={colors['text']},bg={colors['danger_solid']}'",
         "typeset -gA ZSH_HIGHLIGHT_STYLES",
@@ -122,7 +122,7 @@ def build_eza(colors):
         },
         "file_type": {
             "image": "rose", "video": "rose", "music": "violet", "lossless": "violet", "crypto": "red",
-            "document": "bone", "compressed": "red", "temp": "muted", "compiled": "muted",
+            "document": "bone", "compressed": "archive", "temp": "muted", "compiled": "muted",
             "build": "gold", "source": "text",
         },
     }
@@ -144,10 +144,10 @@ def build_eza(colors):
 def build_btop(colors):
     entries = {
         "main_bg": "background", "main_fg": "text", "title": "text", "hi_fg": "gold",
-        "selected_bg": "selection", "selected_fg": "text", "inactive_fg": "text_disabled",
+        "selected_bg": "selection", "selected_fg": "text", "inactive_fg": "muted",
         "graph_text": "text_subtle", "meter_bg": "surface_raised", "proc_misc": "ice",
         "cpu_box": "primary_border", "mem_box": "success_border", "net_box": "info_border",
-        "proc_box": "neutral_border", "div_line": "border_subtle",
+        "proc_box": "neutral_border", "div_line": "line",
     }
     gradients = {
         "temp": ("blue", "gold", "red"), "cpu": ("blue", "gold", "red"), "process": ("blue", "gold", "red"),
@@ -165,7 +165,7 @@ def build_delta(colors):
         colors.variant: "true",
         "syntax-theme": colors.title,
         "file-style": f"{colors['gold']} bold",
-        "file-decoration-style": f"{colors['border_subtle']} ul",
+        "file-decoration-style": f"{colors['line']} ul",
         "hunk-header-style": "line-number syntax",
         "hunk-header-decoration-style": "none",
         "hunk-header-line-number-style": colors["git"],
@@ -175,9 +175,9 @@ def build_delta(colors):
         "plus-emph-style": f"syntax {colors['diff_added_highlight']}",
         "line-numbers-minus-style": colors["red"],
         "line-numbers-plus-style": colors["green"],
-        "line-numbers-zero-style": colors["text_disabled"],
-        "line-numbers-left-style": colors["border_subtle"],
-        "line-numbers-right-style": colors["border_subtle"],
+        "line-numbers-zero-style": colors["muted"],
+        "line-numbers-left-style": colors["line"],
+        "line-numbers-right-style": colors["line"],
         "blame-palette": f"{colors['background']} {colors['surface']} {colors['surface_raised']}",
         "map-styles": f"bold purple => syntax {colors['primary_fill']}, bold cyan => syntax {colors['info_fill']}",
     }
@@ -232,7 +232,7 @@ def build_yazi(colors, text_mate_path):
             "count_copied": style("success_on_solid", "success_solid"),
             "count_cut": style("danger_on_solid", "danger_solid"),
             "count_selected": style("warning_on_solid", "warning_solid"),
-            "border_style": style("border_subtle"), "syntect_theme": f'"{text_mate_path}"',
+            "border_style": style("line"), "syntect_theme": f'"{text_mate_path}"',
         },
         "tabs": {
             "active": style("primary_on_solid", "primary_solid", "bold"),
@@ -286,8 +286,9 @@ def build_yazi(colors, text_mate_path):
     }
     rules = [
         ('mime = "image/*"', "rose"), ('mime = "{audio,video}/*"', "violet"),
-        ('mime = "application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}"', "red"),
-        ('url = "*.{csv,tsv,parquet}"', "olive"), ('url = "*.{json,yaml,yml,toml}"', "gold"),
+        ('mime = "application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}"',
+         "archive"),
+        ('url = "*.{csv,tsv,parquet}"', "olive"), ('url = "*.{json,yaml,yml,toml}"', "settings"),
         ('url = "*", is = "orphan"', "red"), ('url = "*", is = "exec"', "green"),
         ('url = "*/"', "blue"), ('url = "*"', "text"),
     ]
@@ -323,7 +324,7 @@ def build_tmux(colors):
         "window-status-current-style": f"fg={colors['text']},bg={colors['selection']},bold",
         "window-status-activity-style": f"fg={colors['gold']},bg={colors['surface']}",
         "window-status-separator": "",
-        "pane-border-style": f"fg={colors['border_subtle']}",
+        "pane-border-style": f"fg={colors['line']}",
         "pane-active-border-style": f"fg={colors['gold']}",
         "message-style": f"fg={colors['text']},bg={colors['selection']}",
         "message-command-style": f"fg={colors['text']},bg={colors['surface_raised']}",
@@ -363,8 +364,8 @@ square_brackets_style = "{foreground('text_muted')}"
 key_style = "{foreground('blue')}"
 string_value_style = "{foreground('olive')}"
 number_value_style = "{foreground('rose')}"
-boolean_value_style = "{foreground('green', 'bold')}"
-null_value_style = "{foreground('green', 'bold')}"
+boolean_value_style = "{foreground('boolean', 'bold')}"
+null_value_style = "{foreground('boolean', 'bold')}"
 
 [completion.listbox]
 lines = 5

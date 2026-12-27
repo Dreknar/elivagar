@@ -31,7 +31,12 @@ ACCENTS = {
     "violet": ("warp_400", "warp_600"),
     "bone": ("bone_300", "bone_600"),
     "muted": ("iron_500", "iron_600"),
+    "boolean": ("heather_400", "heather_600"),
+    "archive": ("oak_400", "oak_600"),
+    "settings": ("amber_400", "amber_700"),
 }
+# Frames and separators. They carry no text, so the contrast check leaves them out.
+LINES = {"line": ("niflheim_700", "niflheim_300")}
 
 
 class ColorRoles:
@@ -44,8 +49,9 @@ class ColorRoles:
         self.roles = PALETTE["themes"][variant]
 
     def __getitem__(self, name):
-        if name in ACCENTS:
-            name = ACCENTS[name][self.index]
+        steps = ACCENTS.get(name) or LINES.get(name)
+        if steps:
+            name = steps[self.index]
         return self.roles.get(name) or PALETTE["scales"][name]
 
     def pick(self, dark, light):

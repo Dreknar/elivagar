@@ -2,14 +2,14 @@ gui:
   returnImmediately: true
   theme:
     activeBorderColor:
-      - '#654906'
+      - '#67501e'
       - bold
     inactiveBorderColor:
-      - '#606870'
+      - '#586d8a'
     selectedLineBgColor:
-      - '#b8c9dd'
+      - '#c1d1e4'
     optionsTextColor:
-      - '#39699d'
+      - '#456f9c'
 logs:
   since: '60m'
   tail: '300'
