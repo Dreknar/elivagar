@@ -16,3 +16,12 @@ jobs:
       - if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install --yes zsh shellcheck
       - run: tests/run_checks.sh
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: [powershell, pwsh]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: ${{ matrix.shell }} -NoProfile -ExecutionPolicy Bypass -File tests/run_windows_checks.ps1

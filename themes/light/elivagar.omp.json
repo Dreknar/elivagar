@@ -38,11 +38,12 @@
           "trailing_diamond": " ",
           "foreground": "p:ink",
           "background": "p:path",
-          "template": "{{ .Path }}{{ if not .Writable }} {{ end }}",
+          "template": "{{ $icons := dict \"repos\" \"\" \"repositories\" \"\" \"repo\" \"\" \"projects\" \"\" \"projekty\" \"\" \"github\" \"\" \"gitlab\" \"\" \"workspace\" \"\" \"scripts\" \"\" \"script\" \"\" \"skrypty\" \"\" \"bin\" \"\" \"src\" \"\" \"source\" \"\" \"lib\" \"\" \"code\" \"\" \"documents\" \"\" \"dokumenty\" \"\" \"docs\" \"\" \"doc\" \"\" \"notes\" \"\" \"notatki\" \"\" \"pictures\" \"\" \"obrazy\" \"\" \"images\" \"\" \"image\" \"\" \"img\" \"\" \"photos\" \"\" \"screenshots\" \"\" \"wallpapers\" \"\" \"assets\" \"\" \"videos\" \"\" \"wideo\" \"\" \"filmy\" \"\" \"movies\" \"\" \"music\" \"\" \"muzyka\" \"\" \"audio\" \"\" \"downloads\" \"\" \"pobrane\" \"\" \"desktop\" \"\" \"pulpit\" \"\" \"data\" \"\" \"dane\" \"\" \"datasets\" \"\" \"database\" \"\" \"sql\" \"\" \"tests\" \"\" \"test\" \"\" \"config\" \"\" \".config\" \"\" \"etc\" \"\" \"settings\" \"\" \".github\" \"\" \".ssh\" \"\" \".gnupg\" \"\" \"keys\" \"\" \"archive\" \"\" \"archives\" \"\" \"archiwum\" \"\" \"backup\" \"\" \"backups\" \"\" \"onedrive\" \"\" \"dropbox\" \"\" \"mnt\" \"\" \"media\" \"\" \"volumes\" \"\" }}{{ $icon := \"\" }}{{ $folders := .Location }}{{ if eq .Path \"~\" }}{{ $icon = \"\" }}{{ end }}{{ if contains \"⁠\" .Path }}{{ $icon = \"\" }}{{ $folders = last (splitList \"⁠\" .Path) }}{{ end }}{{ range splitList \"/\" (replace \"\\\\\" \"/\" $folders) }}{{ with get $icons (lower .) }}{{ $icon = . }}{{ end }}{{ end }}{{ $icon }} {{ replace \"⁠\" \"\" .Path }}{{ if not .Writable }} {{ end }}",
           "options": {
             "style": "agnoster_git",
             "max_width": 48,
-            "folder_icon": "…"
+            "folder_icon": "…",
+            "gitdir_format": "⁠%s"
           }
         },
         {

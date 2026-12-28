@@ -38,6 +38,46 @@ GIT_TEMPLATE = (
     f"<p:{{{{ $color }}}},transparent>{BLOCK_END}</>"
     "{{ end }}"
 )
+# The icon beside the path: Nerd Font glyph, lower-case folder names. The deepest known folder decides, so
+# a subfolder keeps the icon of its parent. The Polish names are the ones that Linux desktops create.
+FOLDER_ICONS = (
+    ("\uf401", "repos repositories repo projects projekty github gitlab workspace"),
+    ("\uf489", "scripts script skrypty bin"),
+    ("\ueac4", "src source lib code"),
+    ("\uf15c", "documents dokumenty docs doc notes notatki"),
+    ("\uf03e", "pictures obrazy images image img photos screenshots wallpapers assets"),
+    ("\uf03d", "videos wideo filmy movies"),
+    ("\uf001", "music muzyka audio"),
+    ("\uf019", "downloads pobrane"),
+    ("\uf108", "desktop pulpit"),
+    ("\uf1c0", "data dane datasets database sql"),
+    ("\uf0c3", "tests test"),
+    ("\uf013", "config .config etc settings"),
+    ("\uf09b", ".github"),
+    ("\uf084", ".ssh .gnupg keys"),
+    ("\uf187", "archive archives archiwum backup backups"),
+    ("\uf0c2", "onedrive dropbox"),
+    ("\uf0a0", "mnt media volumes"),
+)
+HOME_ICON = "\uf015"
+FOLDER_ICON = "\uf07b"
+REPOSITORY_ICON = FOLDER_ICONS[0][0]
+# An invisible sign that oh my posh puts before the root of a repository. The template finds the
+# repository by it, without waiting for the git segment.
+REPOSITORY_MARK = "\u2060"
+PATH_TEMPLATE = (
+    "{{ $icons := dict "
+    + " ".join(f'"{name}" "{icon}"' for icon, names in FOLDER_ICONS for name in names.split())
+    + " }}"
+    f'{{{{ $icon := "{FOLDER_ICON}" }}}}{{{{ $folders := .Location }}}}'
+    f'{{{{ if eq .Path "~" }}}}{{{{ $icon = "{HOME_ICON}" }}}}{{{{ end }}}}'
+    f'{{{{ if contains "{REPOSITORY_MARK}" .Path }}}}{{{{ $icon = "{REPOSITORY_ICON}" }}}}'
+    f'{{{{ $folders = last (splitList "{REPOSITORY_MARK}" .Path) }}}}{{{{ end }}}}'
+    '{{ range splitList "/" (replace "\\\\" "/" $folders) }}'
+    "{{ with get $icons (lower .) }}{{ $icon = . }}{{ end }}{{ end }}"
+    f'{{{{ $icon }}}} {{{{ replace "{REPOSITORY_MARK}" "" .Path }}}}'
+    "{{ if not .Writable }} \uf023{{ end }}"
+)
 PYTHON_TEMPLATE = (
     "\ue73c {{ if .Venv }}{{ .Venv }} {{ end }}"
     "{{ if .Error }}?{{ else }}{{ .Major }}.{{ .Minor }}{{ end }}"
@@ -66,10 +106,11 @@ def build_prompt(colors):
     gap_before = {"start": " " + BLOCK_START}
     left = [
         block("session", "remote", SESSION_TEMPLATE, **gap_after),
-        block("path", "path", "{{ .Path }}{{ if not .Writable }} \uf023{{ end }}", **gap_after, options={
+        block("path", "path", PATH_TEMPLATE, **gap_after, options={
             "style": "agnoster_git",
             "max_width": PATH_WIDTH,
             "folder_icon": "…",
+            "gitdir_format": f"{REPOSITORY_MARK}%s",
         }),
         block("git", "git", GIT_TEMPLATE, end="", placeholder=f"\ue725 …{GIT_END}", options={
             "native_status": True,

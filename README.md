@@ -37,31 +37,33 @@ The installer adds Homebrew when it is missing, installs the packages of the [Br
 
 **iTerm2** gets a profile named Elivagar that follows the system appearance. For **Windows Terminal**, see [Windows Terminal over SSH](#windows-terminal-over-ssh). In another terminal, use its own color settings: `gh`, `dive` and parts of `duckdb` use the 16 colors of the terminal.
 
-## Windows Terminal over SSH
+## Windows
 
-Elivagar runs on the computer you connect to. Windows needs only the colors and the font.
+`install.ps1` sets up only the prompt and the colors: oh-my-posh, the font Maple Mono NF, the prompt in Windows PowerShell and PowerShell 7, and the colors of Windows Terminal. The other tools stay on macOS and Linux. Run this in PowerShell; administrator rights are not needed:
 
-1. Copy the color schemes from that computer. Run this in PowerShell with your own user and host:
+```powershell
+$script = [scriptblock]::Create((Invoke-RestMethod https://raw.githubusercontent.com/Dreknar/elivagar/main/install.ps1))
+& $script -DryRun   # shows every step and changes nothing
+& $script
+```
 
-   ```powershell
-   $folder = "$env:LOCALAPPDATA\Microsoft\Windows Terminal\Fragments\Elivagar"
-   New-Item -ItemType Directory -Force $folder
-   scp user@host:elivagar/themes/windows_terminal.json "$folder\elivagar.json"
-   ```
+In a copy of the repository, run `powershell -ExecutionPolicy Bypass -File install.ps1`. Close Windows Terminal afterwards and open it again.
 
-2. Download [MapleMono-NF.zip](https://github.com/subframe7536/Maple-font/releases/latest/download/MapleMono-NF.zip), extract it, select the `.ttf` files and choose **Install** in the context menu.
-3. Close every Windows Terminal window and open it again. In **Settings**, choose **Open JSON file** and add the colors and the font to `defaults`, which is part of `profiles`:
+| Option | Effect |
+| --- | --- |
+| `-Variant auto` | Follows the dark or light mode of Windows, the default; `dark` and `light` keep one variant |
+| `-NoFont` | Leaves the font as it is; the prompt needs a [Nerd Font](https://www.nerdfonts.com) |
+| `-DryRun` | Shows every step and changes nothing |
+| `-Uninstall` | Brings back the previous settings; oh-my-posh stays until `winget uninstall JanDeDobbeleer.OhMyPosh` |
 
-   ```json
-   "defaults": {
-     "colorScheme": { "dark": "Elivagar Dark", "light": "Elivagar Light" },
-     "font": { "face": "Maple Mono NF", "size": 12 }
-   }
-   ```
+- The script needs winget, which is a part of Windows 11 and of current Windows 10.
+- In `settings.json` it changes only the color scheme and the font in `defaults`, and with `auto` also `theme`. Comments stay, and a copy is next to the file as `settings.json.elivagar.bak`.
+- A profile with its own color scheme keeps it.
+- Windows PowerShell blocks profiles at first, so the script allows local scripts for your user (execution policy `RemoteSigned`). `-Uninstall` does not change that back.
 
-   `defaults` applies to every profile. To change only one, put the same lines into that profile.
+### Windows Terminal over SSH
 
-Windows Terminal picks the scheme by its own theme, which is dark at first. Set `"theme": "system"` at the top level of the file to follow Windows.
+The colors apply to SSH connections too, and the other computer uses its own Elivagar.
 
 Keep `elivagar auto` on the remote computer: a new shell asks the terminal for its background and picks the matching variant. This needs Windows Terminal 1.22 or later; an older version gets the dark variant. After a change of the scheme, run `elivagar auto` in shells that are already open. `elivagar dark` and `elivagar light` change only the tools, not the background of the window.
 
@@ -86,7 +88,7 @@ Every part is a block in its own color, and it appears only when it has somethin
 | Part | Shown |
 | --- | --- |
 | `name@host` | Only over SSH |
-| Path | Always; shortened from the root of the repository |
+| Path | Always; starts with an icon of the folder, shortened from the root of the repository |
 | Branch, `↑` ahead, `↓` behind | In a git repository |
 | `+` staged, `~` modified, `?` untracked, `!` conflicts | When there are any; the block turns red with a conflict |
 | Python version and environment | In a Python project or an active environment |
@@ -94,6 +96,8 @@ Every part is a block in its own color, and it appears only when it has somethin
 | Duration | For commands that take longer than 2 seconds |
 | Exit code | After an error, in a red block |
 | `❯` | Always; gold, and red after an error |
+
+The icon shows the kind of the folder: a repository, scripts, source code, documents, pictures, videos, music, downloads, desktop, data, tests, settings, keys and archives. A subfolder keeps the icon of the nearest known folder above it. The names are in `FOLDER_ICONS` of `scripts/prompt_theme.py`; add your own there and build the themes again.
 
 After Enter an old prompt shrinks to `❯`, so the scrollback stays short.
 
@@ -197,9 +201,10 @@ git config --file ~/.config/git/config.local user.email "you@example.com"
 | `palette/` | The Nine Realms palette |
 | `scripts/` | Builds the themes and checks their contrast |
 | `themes/` | Built themes, `dark` and `light`; do not edit them by hand |
+| `install.sh`, `install.ps1` | Installers for macOS and Linux, and for Windows |
 | `tests/` | Checks for the scripts and the installer |
 
-After a change of the palette or a script, run `python3 scripts/build_themes.py`. `tests/run_checks.sh` tests an installation and its removal in a temporary home directory; GitHub runs it on Ubuntu and macOS.
+After a change of the palette or a script, run `python3 scripts/build_themes.py`. `tests/run_checks.sh` tests an installation and its removal in a temporary home directory; GitHub runs it on Ubuntu and macOS, and `tests/run_windows_checks.ps1` on Windows.
 
 ## License
 
