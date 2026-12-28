@@ -165,7 +165,8 @@ function get_setting([string] $text, [string[]] $path) {
     foreach ($name in $path) {
         if ($text[$start] -ne '{') { throw "the setting '$($path -join '.')' has an unknown form" }
         $member = find_member $text $start $name
-        if (-not $member) { return }
+        # An empty return is no real null, and Windows PowerShell saves it as {} in JSON.
+        if (-not $member) { return $null }
         $start = $member.value_start
     }
     return $text.Substring($start, $member.value_end - $start)

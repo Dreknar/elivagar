@@ -43,7 +43,7 @@ GIT_TEMPLATE = (
 FOLDER_ICONS = (
     ("\uf401", "repos repositories repo projects projekty github gitlab workspace"),
     ("\uf489", "scripts script skrypty bin"),
-    ("\uf121", "src source lib code"),
+    ("\ueac4", "src source lib code"),
     ("\uf15c", "documents dokumenty docs doc notes notatki"),
     ("\uf03e", "pictures obrazy images image img photos screenshots wallpapers assets"),
     ("\uf03d", "videos wideo filmy movies"),

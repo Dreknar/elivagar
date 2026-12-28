@@ -64,6 +64,7 @@ assert_that ((Get-Item $font_key).GetValueNames() -contains 'Maple Mono NF Bold 
 Add-Type -AssemblyName System.Drawing
 assert_that ((New-Object Drawing.Font 'Maple Mono NF', 12).Name -eq 'Maple Mono NF') 'Windows finds the font'
 run_installer
+if ((read_settings) -cne $first) { Write-Host "$first`n--- second run ---`n$(read_settings)" }
 assert_that ((read_settings) -ceq $first) 'the second run changes nothing in settings.json'
 
 Write-Host '==> prompt'
