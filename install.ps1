@@ -71,9 +71,10 @@ Remove-Variable elivagar_variant, elivagar_mode -ErrorAction Ignore
 function write_step([string] $text) { Write-Host '==> ' -ForegroundColor Cyan -NoNewline; Write-Host $text }
 function write_warning([string] $text) { Write-Host '==> ' -ForegroundColor Yellow -NoNewline; Write-Host $text }
 
-# Runs the action, or only names it with -DryRun.
-function invoke_change([string] $text, [scriptblock] $action) {
-    if ($DryRun) { Write-Host "    would $text" } else { & $action }
+# Runs the action, or only names it with -DryRun. The action sees the variables of this function before
+# those of its own function, so the names here must stay unique.
+function invoke_change([string] $change_title, [scriptblock] $change_action) {
+    if ($DryRun) { Write-Host "    would $change_title" } else { & $change_action }
 }
 
 # --- Text files ---

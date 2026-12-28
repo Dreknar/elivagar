@@ -55,6 +55,7 @@ Write-Host '==> installation'
 powershell -NoProfile -Command 'Set-ExecutionPolicy Restricted -Scope CurrentUser -Force -ErrorAction SilentlyContinue'
 run_installer
 $first = read_settings
+assert_that ([IO.File]::ReadAllText($old_profile).StartsWith($old_text)) 'the old profile text stays'
 $defaults = (($first -replace '(?m)^\s*//.*$' -replace '/\*.*?\*/') | ConvertFrom-Json).profiles.defaults
 assert_that ($defaults.colorScheme.dark -eq 'Elivagar Dark' -and $defaults.colorScheme.light -eq 'Elivagar Light') 'colors'
 assert_that ($defaults.font.face -eq 'Maple Mono NF') 'font in Windows Terminal'
