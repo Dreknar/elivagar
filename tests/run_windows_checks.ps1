@@ -81,6 +81,12 @@ Write-Host '==> variants'
 run_installer -Variant light
 assert_that ((read_settings) -match '"colorScheme": "Elivagar Light"' -and (read_settings) -match '"theme": "dark"') 'light'
 
+Write-Host '==> without a copy of the repository'
+Remove-Item "$env:LOCALAPPDATA\Elivagar\dark.omp.json"
+& ([scriptblock]::Create([IO.File]::ReadAllText($installer))) -Variant dark | Out-Host
+assert_that ((Get-Item "$env:LOCALAPPDATA\Elivagar\dark.omp.json").Length -gt 1000) 'the themes were downloaded'
+assert_that ((read_settings) -match '"colorScheme": "Elivagar Dark"') 'dark'
+
 Write-Host '==> removal'
 run_installer -Uninstall
 assert_that ((read_settings) -replace '\s' -ceq ($settings -replace '\s')) 'settings.json is back'
