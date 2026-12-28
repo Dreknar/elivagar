@@ -182,7 +182,7 @@ update_all() {
       zimfw() { source $ZIM_HOME/zimfw.zsh "$@" }
       zstyle ":zim:zmodule" use git
       zimfw upgrade -q
-      zimfw reinstall -q 2>\&1 | grep -v "was not installed using git"
+      zimfw reinstall -q 2>&1 | grep -v "was not installed using git"
       zimfw update -q && zimfw compile -q' || warn "the zsh plugins were not updated"
   fi
   if has bat; then

@@ -368,7 +368,7 @@ install_zsh_plugins() {
     zimfw() { source $ZIM_HOME/zimfw.zsh "$@" }
     zstyle ":zim:zmodule" use git
     zimfw upgrade -q
-    zimfw reinstall -q 2>\&1 | grep -v "was not installed using git"
+    zimfw reinstall -q 2>&1 | grep -v "was not installed using git"
     zimfw install -q && zimfw clean-compiled -q && zimfw compile -q' ||
     warn "some zsh plugins were not installed; run ./install.sh again later"
   if [[ $(basename "${SHELL:-}") != zsh ]]; then
