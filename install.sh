@@ -361,10 +361,14 @@ install_zsh_plugins() {
         return
       }
   fi
+  # An older setup leaves modules that zimfw downloaded without git, and zimfw refuses to use them. "reinstall"
+  # replaces only modules that fail its check. Other errors, such as a failed download, stay visible.
   # shellcheck disable=SC2016 # expanded by zsh
   ELIVAGAR_HOME="$REPOSITORY" ZIM_HOME="$zim_home" ZDOTDIR="$CONFIG_HOME/zsh" "$zsh_bin" -fc '
     zimfw() { source $ZIM_HOME/zimfw.zsh "$@" }
     zstyle ":zim:zmodule" use git
+    zimfw upgrade -q
+    zimfw reinstall -q 2>\&1 | grep -v "was not installed using git"
     zimfw install -q && zimfw clean-compiled -q && zimfw compile -q' ||
     warn "some zsh plugins were not installed; run ./install.sh again later"
   if [[ $(basename "${SHELL:-}") != zsh ]]; then

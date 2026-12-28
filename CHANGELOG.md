@@ -2,7 +2,11 @@
 
 Versions follow [Semantic Versioning](https://semver.org).
 
-## 1.2.0 - Unreleased
+## 1.2.1 - Unreleased
+
+- `install.sh` and `elivagar update` replace zsh modules that an older setup downloaded without git. zimfw refused them with "Module was not installed using git".
+
+## 1.2.0 - 2026-12-28
 
 - `install.ps1` sets up only the prompt and the colors on Windows: oh-my-posh, the font, the PowerShell profiles and Windows Terminal. It has `-DryRun` and `-Uninstall`.
 - The path in the prompt starts with an icon of the folder: repository, scripts, documents, pictures, downloads and others.

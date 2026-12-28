@@ -175,11 +175,15 @@ update_all() {
   install_python || true
   if has zsh && [[ -e $zim_home/zimfw.zsh ]]; then
     info "zsh plugins"
+    # An older setup leaves modules that zimfw downloaded without git, and zimfw refuses to use them. "reinstall"
+    # replaces only modules that fail its check. Other errors, such as a failed download, stay visible.
     # shellcheck disable=SC2016 # expanded by zsh
     ELIVAGAR_HOME="$REPOSITORY" ZIM_HOME="$zim_home" ZDOTDIR="$CONFIG_HOME/zsh" zsh -fc '
       zimfw() { source $ZIM_HOME/zimfw.zsh "$@" }
       zstyle ":zim:zmodule" use git
-      zimfw upgrade -q; zimfw update -q && zimfw compile -q' || warn "the zsh plugins were not updated"
+      zimfw upgrade -q
+      zimfw reinstall -q 2>\&1 | grep -v "was not installed using git"
+      zimfw update -q && zimfw compile -q' || warn "the zsh plugins were not updated"
   fi
   if has bat; then
     bat cache --build >/dev/null

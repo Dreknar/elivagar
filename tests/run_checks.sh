@@ -48,6 +48,12 @@ cp "$HOME/.local/state/elivagar/links" "$SANDBOX/links"
 ./install.sh --no-packages >/dev/null
 cmp -s "$HOME/.local/state/elivagar/links" "$SANDBOX/links" || abort "the second run changed the links"
 
+step "modules of an older zimfw setup"
+rm -rf "$HOME/.local/share/zim/modules/completion/.git" "$HOME/.local/share/zim/init.zsh"
+output="$(./install.sh --no-packages 2>&1)"
+[[ $output != *'not installed using git'* ]] || abort "zimfw refuses an old module"
+[[ -e $HOME/.local/share/zim/modules/completion/.git ]] || abort "the old module was not replaced"
+
 step "zsh starts and the variants switch"
 "$HOME/.local/bin/elivagar" light >/dev/null
 output="$(zsh -ic 'print -r -- "$BAT_THEME|$aliases[gs]|$+functions[sql]"' 2>/dev/null | tail -1)"
