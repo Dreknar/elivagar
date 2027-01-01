@@ -76,8 +76,14 @@ Windows Terminal lists the hosts of `%USERPROFILE%\.ssh\config` as profiles, so 
 | `elivagar dark`, `light` | Switches every tool to one variant |
 | `elivagar auto` | Follows the system appearance (macOS, GNOME) or the background of the terminal (SSH, other desktops); checked when a shell starts |
 | `elivagar update` | Updates the packages, Python 3.14.x and the zsh plugins |
-| `elivagar doctor` | Checks links, tools, font and Python |
+| `elivagar doctor` | Checks links, tools, font and Python; `--all` lists every check |
+| `elivagar` | Shows the active theme and Python, and the commands |
 | `elivagar python managed`, `system`, `status` | Chooses the Python of the terminal |
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="images/doctor_light.png">
+  <img src="images/doctor_dark.png" alt="elivagar doctor: one line with a check mark for each group, and a summary that names one missing tool" width="900">
+</picture>
 
 Shells that are already open keep their colors until you run the command in them or start them again.
 
@@ -136,11 +142,36 @@ The theme uses two new features of oh-my-posh. `native_status` reads the git sta
 | `y` | yazi; the shell stays in the directory where you leave it |
 | `csv <file>`, `json <file>` | Browse a table; explore JSON with live jq filters |
 | `sql <file> [query]` | Open a CSV, JSON or Parquet file in duckdb as the table `data` |
+| `pretty [file]...` | JSON, CSV, XML, tables of commands and more in a readable form |
 | `lint <file>...` | Check each file with the linter for its type |
 | `leaks` | Look for passwords and tokens in the staged changes |
 | `lg`, `lzd` | lazygit, lazydocker |
 | `dc`, `dps` | `docker compose`, short `docker ps` |
 | `ta` | Open the tmux session `main`, or create it |
+
+### Pretty output
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="images/pretty_light.png">
+  <img src="images/pretty_dark.png" alt="docker ps and df as tables with borders and colored states, and a JSON file with indentation" width="900">
+</picture>
+
+`pretty` finds out what a text is and shows it in a readable form. It reads files and the output of commands:
+
+```sh
+pretty data.json
+curl -s https://api.github.com/repos/Dreknar/elivagar | pretty
+kubectl get pods | pretty
+```
+
+| Text | Form |
+| --- | --- |
+| JSON, JSON lines, XML | Indented and highlighted; numbers and keys stay as they are |
+| CSV, TSV, tables of commands | Borders, numbers on the right, colors for states and percentages |
+| `KEY=value` lines | Two sorted columns |
+| Markdown, diffs, code | glow, delta, bat |
+
+`df`, `ps`, `free`, `env` and the lists of `docker` do this on their own, but only in a terminal: pipes, files and scripts get the original output. Long cells end with `…`. `command ps` shows the original once, `ps ww` whole command lines, and `ELIVAGAR_PRETTY=0` in `~/.config/elivagar/local.zsh` turns it off for good.
 
 `$EDITOR` is Fresh, also for commit messages and in lazygit.
 
@@ -194,7 +225,7 @@ git config --file ~/.config/git/config.local user.email "you@example.com"
 
 | Path | Content |
 | --- | --- |
-| `bin/elivagar` | The command |
+| `bin/elivagar`, `bin/pretty` | The commands |
 | `config/` | Configuration, one directory for each tool |
 | `config/zsh/modules/` | Own zsh modules |
 | `presentation/` | Interactive HTML presentation, works offline |
@@ -204,7 +235,7 @@ git config --file ~/.config/git/config.local user.email "you@example.com"
 | `install.sh`, `install.ps1` | Installers for macOS and Linux, and for Windows |
 | `tests/` | Checks for the scripts and the installer |
 
-After a change of the palette or a script, run `python3 scripts/build_themes.py`. `tests/run_checks.sh` tests an installation and its removal in a temporary home directory; GitHub runs it on Ubuntu and macOS, and `tests/run_windows_checks.ps1` on Windows.
+After a change of the palette or a script, run `python3 scripts/build_themes.py`. `tests/run_checks.sh` tests an installation and its removal in a temporary home directory; GitHub runs it on Ubuntu and macOS, and `tests/run_powershell_checks.ps1` in Windows PowerShell and PowerShell 7.
 
 ## License
 

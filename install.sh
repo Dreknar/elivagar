@@ -14,15 +14,17 @@ PACKAGES=1
 DRY_RUN=0
 UNINSTALL=0
 RETIRED=''
+LINKED=0
+LINKS_KEPT=0
+
+# shellcheck source=scripts/messages.sh
+source "$REPOSITORY/scripts/messages.sh"
 
 show_usage() {
-  cat <<'USAGE'
-usage: ./install.sh [options]
-
-  --dry-run       show every step and change nothing
-  --no-packages   skip Homebrew, the font and Python: only links, themes and zsh plugins
-  --uninstall     remove the links and restore the files that were there before
-USAGE
+  printf '%susage%s  ./install.sh [options]\n\n' "$BOLD" "$RESET"
+  usage_line "--dry-run" "show every step and change nothing"
+  usage_line "--no-packages" "skip Homebrew, the font and Python: only links, themes and zsh plugins"
+  usage_line "--uninstall" "remove the links and restore the files that were there before"
 }
 
 for argument in "$@"; do
@@ -41,15 +43,10 @@ for argument in "$@"; do
   esac
 done
 
-# Nine Realms rune_400 and brass_400.
-info() { printf '\033[38;2;137;182;198m==>\033[0m %s\n' "$*"; }
-warn() { printf '\033[38;2;195;171;124m==>\033[0m %s\n' "$*" >&2; }
-has() { command -v "$1" >/dev/null 2>&1; }
-
 # Run a command, or only print it with --dry-run.
 run() {
   if ((DRY_RUN)); then
-    printf '    would run: %s\n' "$*"
+    note "would run: $*"
   else
     "$@"
   fi
@@ -74,12 +71,12 @@ retire() {
   RETIRED=none
   if [[ -L $path ]]; then
     RETIRED="link:$(readlink "$path")"
-    info "replacing the link $path ($(readlink "$path"))"
+    note "an older link goes: $(short_path "$path") to $(short_path "$(readlink "$path")")"
     run rm "$path"
   elif [[ -e $path ]]; then
     [[ -e $backup || -L $backup ]] && backup=$backup.$(date +%Y%m%d%H%M%S)
     RETIRED="file:$backup"
-    warn "backup: $path -> $backup"
+    note "your $(short_path "$path") is kept as $(short_path "$backup")"
     run mv "$path" "$backup"
   fi
 }
@@ -89,13 +86,14 @@ link() {
   local target=$1 path=$2 previous
   if [[ -L $path && $(readlink "$path") == "$target" ]]; then
     is_recorded "$path" || record "$path" "$target" none
+    LINKS_KEPT=$((LINKS_KEPT + 1))
     return
   fi
   retire "$path"
   previous=$RETIRED
   run mkdir -p "$(dirname "$path")"
   run ln -s "$target" "$path"
-  ((DRY_RUN)) || info "linked $path"
+  LINKED=$((LINKED + 1))
   # After a move of the repository the first record is still the right one to restore.
   if is_recorded "$path"; then
     ((DRY_RUN)) && return
@@ -117,6 +115,8 @@ put_aside() {
 
 uninstall() {
   local path target previous
+  banner "removal of the links; your old files come back"
+  info "Links"
   if [[ ! -r $LINKS ]]; then
     warn "nothing to remove: $LINKS does not exist"
     exit 1
@@ -137,13 +137,13 @@ uninstall() {
     fi
     case $previous in
       link:*)
-        info "restored the link $path"
+        pass "restored the link $(short_path "$path")"
         run mkdir -p "$(dirname "$path")"
         run ln -s "${previous#link:}" "$path"
         ;;
       file:*)
         if [[ -e ${previous#file:} ]]; then
-          info "restored $path"
+          pass "restored $(short_path "$path")"
           run mkdir -p "$(dirname "$path")"
           run mv "${previous#file:}" "$path"
         else
@@ -154,15 +154,14 @@ uninstall() {
   done < <(awk '{ line[NR] = $0 } END { for (i = NR; i > 0; i--) print line[i] }' "$LINKS")
   run rm -f "$LINKS" "$STATE/theme" "$STATE/variant" "$STATE/python"
   has bat && run bat cache --clear >/dev/null
-  info "the links are gone and the backups are back"
-  cat <<NOTE
-These stay, because other things may use them:
-  packages            brew bundle list --file "$REPOSITORY/Brewfile"
-  Python and tools    uv tool uninstall sqlfluff harlequin; uv python uninstall $(<"$REPOSITORY/config/uv/.python-version")
-  data                $DATA_HOME/elivagar, $DATA_HOME/zim, $DATA_HOME/fonts/maple-mono-nf
-  your settings       $CONFIG_HOME/git/config.local, $CONFIG_HOME/elivagar/local.zsh
-  shell history       $HOME/.local/state/zsh/history
-NOTE
+  ((DRY_RUN)) || pass "every link of Elivagar is gone"
+  info "These stay, because other things may use them"
+  row " " packages "brew bundle list --file \"$(short_path "$REPOSITORY")/Brewfile\""
+  row " " python "uv python uninstall $(<"$REPOSITORY/config/uv/.python-version"); uv tool uninstall sqlfluff harlequin"
+  row " " data "$(short_path "$DATA_HOME")/elivagar, zim and fonts/maple-mono-nf"
+  row " " settings "$(short_path "$CONFIG_HOME/git/config.local"), $(short_path "$CONFIG_HOME/elivagar/local.zsh")"
+  row " " history "$(short_path "$HOME/.local/state/zsh/history")"
+  box "$GREEN" "$SIGN_GOOD" "Elivagar is removed" "a new terminal" "uses your old settings"
 }
 
 # ---------------------------------------------------------------- packages
@@ -178,10 +177,11 @@ load_brew() {
 }
 
 install_packages() {
+  step "Packages"
   if ! load_brew; then
-    info "Homebrew"
+    note "Homebrew comes first"
     if ((DRY_RUN)); then
-      echo "    would install Homebrew and every package in Brewfile"
+      note "would install Homebrew and every package in Brewfile"
       return
     fi
     NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
@@ -192,22 +192,28 @@ install_packages() {
   fi
   # Earlier versions of Elivagar took oh-my-posh from its own tap; homebrew-core has it now.
   if brew list --formula --full-name 2>/dev/null | grep -qx 'jandedobbeleer/oh-my-posh/oh-my-posh'; then
-    info "oh-my-posh moves from its own tap to homebrew-core"
+    note "oh-my-posh moves from its own tap to homebrew-core"
     run brew uninstall jandedobbeleer/oh-my-posh/oh-my-posh
     run brew untap jandedobbeleer/oh-my-posh
   fi
-  info "packages from Brewfile"
-  run brew bundle install --no-upgrade --file "$REPOSITORY/Brewfile" ||
+  if run brew bundle install --no-upgrade --file "$REPOSITORY/Brewfile"; then
+    ((DRY_RUN)) || pass "every package of the Brewfile"
+  else
     warn "some packages were not installed; run ./install.sh again later"
+  fi
 }
 
 # Homebrew installs the font on macOS.
 install_font() {
   local directory="$DATA_HOME/fonts/maple-mono-nf" archive
-  [[ $OSTYPE == darwin* || -d $directory ]] && return
-  info "font Maple Mono NF"
+  [[ $OSTYPE == darwin* ]] && return
+  step "Font"
+  if [[ -d $directory ]]; then
+    pass "Maple Mono NF is there already"
+    return
+  fi
   if ((DRY_RUN)); then
-    echo "    would download $FONT_URL to $directory"
+    note "would download $FONT_URL to $directory"
     return
   fi
   archive="$(mktemp)"
@@ -225,6 +231,7 @@ install_font() {
     if has fc-cache; then
       fc-cache -f "$directory"
     fi
+    pass "Maple Mono NF in $(short_path "$directory")"
   fi
   rm -f "$archive"
 }
@@ -238,7 +245,7 @@ migrate_git_identity() {
   # The shared config of an earlier Elivagar has nothing to move.
   git config --file "$source" --null --name-only --get-regexp \
     '^(user|gpg|credential|includeif|url|safe|github)\.|^(commit|tag)\.gpgsign$' >/dev/null 2>&1 || return 0
-  info "git identity moves from $source to $local_config"
+  note "your git identity moves from $(short_path "$source") to $(short_path "$local_config")"
   ((DRY_RUN)) && return
   mkdir -p "$(dirname "$local_config")"
   while IFS= read -r -d '' entry; do
@@ -259,19 +266,19 @@ write_once() {
     return 1
   fi
   if ((DRY_RUN)); then
-    echo "    would write $path"
+    note "would write $path"
     return
   fi
   mkdir -p "$(dirname "$path")"
   printf '%s\n' "$content" >"$path"
-  info "wrote $path"
+  pass "new file $(short_path "$path")"
 }
 
 link_configuration() {
   local name legacy iterm_profiles zsh_directory git_directory="$CONFIG_HOME/git"
   local theme="$STATE/theme" config="$REPOSITORY/config"
 
-  info "links"
+  step "Links"
   zsh_directory="$(cd "$CONFIG_HOME/zsh" 2>/dev/null && pwd -P || echo "$HOME")"
   # Directories below hold several links, so a link of an older setup in their place has to go.
   [[ -L $git_directory ]] && git_directory="$(cd "$git_directory" 2>/dev/null && pwd -P || echo /nonexistent)"
@@ -289,6 +296,7 @@ link_configuration() {
   done
 
   link "$REPOSITORY/bin/elivagar" "$HOME/.local/bin/elivagar"
+  link "$REPOSITORY/bin/pretty" "$HOME/.local/bin/pretty"
   link "$config/zsh/.zshenv" "$HOME/.zshenv"
   link "$config/zsh" "$CONFIG_HOME/zsh"
   link "$config/git/config" "$CONFIG_HOME/git/config"
@@ -312,6 +320,10 @@ link_configuration() {
   if [[ -d $(dirname "$iterm_profiles") ]]; then
     link "$REPOSITORY/themes/iterm2.json" "$iterm_profiles/elivagar.json"
   fi
+  if ((DRY_RUN == 0)); then
+    if ((LINKS_KEPT)); then pass "$LINKS_KEPT links were right already"; fi
+    if ((LINKED)); then pass "$LINKED new links from your home directory to $(short_path "$REPOSITORY")"; fi
+  fi
 
   migrate_history "$zsh_directory"
   write_once "$CONFIG_HOME/fresh/config.json" "$(<"$config/fresh/config.json")" ||
@@ -329,7 +341,7 @@ migrate_history() {
   [[ -e $history ]] && return
   for old in "$1/.zsh_history" "$1/.zhistory" "$HOME/.zsh_history" "$HOME/.zhistory"; do
     [[ -s $old ]] || continue
-    info "shell history is copied from $old"
+    note "your shell history is copied from $(short_path "$old")"
     run mkdir -p "$(dirname "$history")"
     run cp -p "$old" "$history"
     if has atuin; then
@@ -349,9 +361,9 @@ install_zsh_plugins() {
       return
     }
   fi
-  info "zsh plugins"
+  step "zsh plugins"
   if ((DRY_RUN)); then
-    echo "    would install zimfw and the modules of .zimrc in $zim_home"
+    note "would install zimfw and the modules of .zimrc in $(short_path "$zim_home")"
     return
   fi
   if [[ ! -e $zim_home/zimfw.zsh ]]; then
@@ -361,12 +373,20 @@ install_zsh_plugins() {
         return
       }
   fi
+  # An older setup leaves modules that zimfw downloaded without git, and zimfw refuses to use them. "reinstall"
+  # replaces only modules that fail its check. Other errors, such as a failed download, stay visible.
   # shellcheck disable=SC2016 # expanded by zsh
-  ELIVAGAR_HOME="$REPOSITORY" ZIM_HOME="$zim_home" ZDOTDIR="$CONFIG_HOME/zsh" "$zsh_bin" -fc '
+  if ELIVAGAR_HOME="$REPOSITORY" ZIM_HOME="$zim_home" ZDOTDIR="$CONFIG_HOME/zsh" "$zsh_bin" -fc '
     zimfw() { source $ZIM_HOME/zimfw.zsh "$@" }
     zstyle ":zim:zmodule" use git
-    zimfw install -q && zimfw clean-compiled -q && zimfw compile -q' ||
+    zimfw upgrade -q
+    zimfw install -q 2>&1 | grep -v -e "was not installed using git" -e "^Failed to source"
+    zimfw reinstall -q 2>&1 | grep -v "was not installed using git"
+    (( pipestatus[1] == 0 )) && zimfw clean-compiled -q && zimfw compile -q'; then
+    pass "zimfw and the modules of .zimrc"
+  else
     warn "some zsh plugins were not installed; run ./install.sh again later"
+  fi
   if [[ $(basename "${SHELL:-}") != zsh ]]; then
     warn "your login shell is ${SHELL:-unknown}; to use zsh, run:"
     grep -qxF "$zsh_bin" /etc/shells 2>/dev/null || echo "    echo $zsh_bin | sudo tee -a /etc/shells"
@@ -379,25 +399,45 @@ if ((UNINSTALL)); then
   exit
 fi
 
+banner "installation of the terminal setup"
+if ((DRY_RUN)); then note "a trial run: nothing changes"; fi
+STEPS=3
 if ((PACKAGES)); then
+  STEPS=5
+  [[ $OSTYPE == darwin* ]] || STEPS=6
   install_packages
   install_font
 else
   load_brew || true
 fi
 link_configuration
+step "Colors"
 if [[ ! -e $STATE/variant ]]; then
   run "$REPOSITORY/bin/elivagar" auto
 else
   run "$REPOSITORY/bin/elivagar" "$(<"$STATE/variant")"
 fi
 if has bat; then
-  info "bat themes"
-  run bat cache --build >/dev/null
+  if ((DRY_RUN)); then
+    note "would build the themes of bat"
+  else
+    bat cache --build >/dev/null
+    pass "both variants for bat"
+  fi
 fi
 if ((PACKAGES)); then
-  info "Python"
+  step "Python"
   run "$REPOSITORY/bin/elivagar" python install || true
 fi
 install_zsh_plugins
-info "done; open a new terminal, then run: elivagar doctor"
+if ((DRY_RUN)); then
+  box "$GREEN" "$SIGN_GOOD" "Nothing was changed" "./install.sh" "does all of this"
+  exit
+fi
+title="Elivagar is ready"
+color=$GREEN sign=$SIGN_GOOD
+if ((WARNINGS)); then
+  title="Elivagar is installed; read the warnings above" color=$YELLOW sign=$SIGN_WARNING
+fi
+box "$color" "$sign" "$title" "a new terminal" "starts with the new look" \
+  "elivagar doctor" "checks the setup" "elivagar dark | light" "switches the colors"

@@ -1,7 +1,9 @@
 <#
-Checks install.ps1 on Windows. It changes the settings of the current user, so it is meant for GitHub Actions.
+Checks install.ps1 and the prompt in Windows PowerShell and PowerShell 7, without winget: oh-my-posh has to be
+installed already. It changes the settings of the current user, so it is meant for GitHub Actions.
 #>
 $ErrorActionPreference = 'Stop'
+if (-not (Get-Command oh-my-posh -ErrorAction Ignore)) { throw 'Install oh-my-posh first.' }
 $repository = Split-Path $PSScriptRoot
 $installer = Join-Path $repository 'install.ps1'
 $settings_file = "$env:LOCALAPPDATA\Microsoft\Windows Terminal\settings.json"
@@ -68,7 +70,6 @@ if ((read_settings) -cne $first) { Write-Host "$first`n--- second run ---`n$(rea
 assert_that ((read_settings) -ceq $first) 'the second run changes nothing in settings.json'
 
 Write-Host '==> prompt'
-$env:Path += ";$env:LOCALAPPDATA\Microsoft\WindowsApps"
 $env:PSExecutionPolicyPreference = $null
 foreach ($name in 'powershell', 'pwsh') {
     $output = (& $name -Command '$env:POSH_CONFIG; $old_value; prompt') -join "`n"

@@ -2,7 +2,22 @@
 
 Versions follow [Semantic Versioning](https://semver.org).
 
-## 1.2.0 - Unreleased
+## 1.3.0 - Unreleased
+
+- New command `pretty`: JSON and XML with indentation, CSV and the tables of commands with borders, aligned variables, Markdown, diffs and highlighted files. `command | pretty` and `pretty <file>`.
+- `df`, `ps`, `free`, `env` and the lists of `docker` go through `pretty` in a terminal. Pipes and scripts get the original output. `ELIVAGAR_PRETTY=0` turns this off.
+- `df` and `free` show sizes in readable units.
+- `install.sh`, `install.ps1` and `elivagar` have a new look: a header, numbered steps, check marks and a summary with the next commands.
+- `elivagar doctor` shows one line for each group and only the problems in detail; `--all` lists every check.
+- `elivagar` without arguments shows the active theme and Python, and the commands.
+- The messages are readable on a light background and have no colors with `NO_COLOR` or in a file.
+- `lint` marks each file with ✓ or ✗.
+
+## 1.2.1 - Unreleased
+
+- `install.sh` and `elivagar update` replace zsh modules that an older setup downloaded without git. zimfw refused them with "Module was not installed using git".
+
+## 1.2.0 - 2026-12-28
 
 - `install.ps1` sets up only the prompt and the colors on Windows: oh-my-posh, the font, the PowerShell profiles and Windows Terminal. It has `-DryRun` and `-Uninstall`.
 - The path in the prompt starts with an icon of the folder: repository, scripts, documents, pictures, downloads and others.

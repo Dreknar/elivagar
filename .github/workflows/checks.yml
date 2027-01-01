@@ -16,12 +16,24 @@ jobs:
       - if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install --yes zsh shellcheck
       - run: tests/run_checks.sh
-  windows:
+  powershell:
     strategy:
       fail-fast: false
       matrix:
         shell: [powershell, pwsh]
     runs-on: windows-latest
+    timeout-minutes: 10
+    env:
+      POSH_URL: https://github.com/JanDeDobbeleer/oh-my-posh/releases/download/v33.6.1/posh-windows-amd64.exe
+      POSH_SHA256: 5d464e9f6eecfa1ef8ffc30d3d1673fdb7b5bacacfdf801354e0510dd4c3536f
     steps:
       - uses: actions/checkout@v7
-      - run: ${{ matrix.shell }} -NoProfile -ExecutionPolicy Bypass -File tests/run_windows_checks.ps1
+      # The program that winget installs does not start on the servers of GitHub, so the checks use the one from
+      # the release page. install.ps1 finds it and skips winget.
+      - shell: pwsh
+        run: |
+          $folder = New-Item -ItemType Directory "$env:RUNNER_TEMP\posh"
+          Invoke-WebRequest $env:POSH_URL -OutFile "$folder\oh-my-posh.exe"
+          if ((Get-FileHash "$folder\oh-my-posh.exe").Hash -ne $env:POSH_SHA256) { throw 'wrong checksum' }
+          Add-Content $env:GITHUB_PATH $folder
+      - run: ${{ matrix.shell }} -NoProfile -ExecutionPolicy Bypass -File tests/run_powershell_checks.ps1
