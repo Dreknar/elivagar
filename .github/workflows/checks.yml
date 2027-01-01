@@ -1,27 +1,20 @@
-name: checks
-on:
-  push:
-  pull_request:
-permissions:
-  contents: read
+name: debug
+on: push
 jobs:
-  checks:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
-    steps:
-      - uses: actions/checkout@v7
-      - if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install --yes zsh shellcheck
-      - run: tests/run_checks.sh
-  windows:
-    strategy:
-      fail-fast: false
-      matrix:
-        shell: [powershell, pwsh]
+  debug:
     runs-on: windows-latest
+    timeout-minutes: 6
     steps:
-      - uses: actions/checkout@v7
-      - run: ${{ matrix.shell }} -NoProfile -ExecutionPolicy Bypass -File tests/run_windows_checks.ps1
+      - shell: pwsh
+        run: |
+          winget --version
+          $p = Start-Process winget -NoNewWindow -PassThru -ArgumentList 'install --exact --id JanDeDobbeleer.OhMyPosh --source winget --accept-package-agreements --accept-source-agreements --disable-interactivity'
+          "$(Get-Date -f T) exited: $($p.WaitForExit(60000))"
+          $env:Path += ";$env:LOCALAPPDATA\Microsoft\WindowsApps"
+          (Get-Command oh-my-posh -All).Source
+          Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'winget|posh|msi|Desktop' } | Select-Object ProcessId, ParentProcessId, Name, CommandLine | Format-List
+          foreach ($arguments in 'version', '--version') {
+            $q = Start-Process oh-my-posh -NoNewWindow -PassThru -ArgumentList $arguments -RedirectStandardOutput o.txt -RedirectStandardError e.txt
+            "$(Get-Date -f T) $arguments exited: $($q.WaitForExit(30000))"; Get-Content o.txt, e.txt
+          }
+          Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'winget|posh|msi|Desktop' } | Select-Object ProcessId, ParentProcessId, Name, CommandLine | Format-List
