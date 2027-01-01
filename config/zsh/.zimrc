@@ -22,6 +22,7 @@ zmodule $ELIVAGAR_HOME/config/zsh/modules/theme
 zmodule $ELIVAGAR_HOME/config/zsh/modules/python
 zmodule $ELIVAGAR_HOME/config/zsh/modules/tools
 zmodule $ELIVAGAR_HOME/config/zsh/modules/data-tools
+zmodule $ELIVAGAR_HOME/config/zsh/modules/pretty
 
 # --- Line editor plugins wrap every widget defined above, so they come last
 zmodule MichaelAquilina/zsh-you-should-use

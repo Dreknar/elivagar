@@ -8,7 +8,6 @@ DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
 CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 PYTHON_BIN="$DATA_HOME/elivagar/python/bin"
 PYTHON_TOOLS=("sqlfluff" "harlequin[postgres,mysql]")
-FAILURES=0
 
 # The command is a link in ~/.local/bin; follow it to the repository.
 script="${BASH_SOURCE[0]}"
@@ -20,27 +19,31 @@ done
 REPOSITORY="$(cd "$(dirname "$script")/.." && pwd)"
 PYTHON_VERSION="$(<"$REPOSITORY/config/uv/.python-version")"
 
-# Nine Realms rune_400, brass_400, leaf_400 and blood_400.
-info() { printf '\033[38;2;137;182;198m==>\033[0m %s\n' "$*"; }
-warn() { printf '\033[38;2;195;171;124m==>\033[0m %s\n' "$*" >&2; }
-pass() { printf '\033[38;2;146;185;155m  ok\033[0m  %s\n' "$*"; }
-fail() {
-  printf '\033[38;2;225;152;146mfail\033[0m  %s\n' "$*"
-  FAILURES=$((FAILURES + 1))
-}
-has() { command -v "$1" >/dev/null 2>&1; }
+# shellcheck source=scripts/messages.sh
+source "$REPOSITORY/scripts/messages.sh"
 
 show_usage() {
-  cat <<'USAGE'
-usage: elivagar <command>
+  printf '%susage%s  elivagar <command>\n' "$BOLD" "$RESET"
+  info "Colors"
+  usage_line "dark | light" "switch the colors"
+  usage_line "auto" "follow the system or the terminal"
+  info "Setup"
+  usage_line "doctor [--all]" "check links, tools, font and Python; --all lists every check"
+  usage_line "update" "update the tools, Python and the zsh plugins"
+  info "Python"
+  usage_line "python managed" "use the Python of Elivagar in the terminal"
+  usage_line "python system" "use the Python of the system in the terminal"
+  usage_line "python status" "show which Python is active"
+}
 
-  dark | light | auto        switch the colors; auto follows the system or the terminal
-  update                     update the tools, Python and the zsh plugins
-  doctor                     check links, tools, font and Python
-  python managed             use the Python of Elivagar in the terminal
-  python system              use the Python of the system in the terminal
-  python status              show which Python is active
-USAGE
+# The command without arguments: what is set now, and what can be done.
+show_overview() {
+  banner "the terminal of the Nine Realms"
+  echo
+  row " " theme "$(describe_theme)"
+  row " " python "$(read_python_mode), $(short_path "$(command -v python3 || echo none)")"
+  echo
+  show_usage
 }
 
 # ---------------------------------------------------------------- theme
@@ -97,7 +100,7 @@ switch_theme() {
     fi
   fi
   if [[ $quiet != --quiet ]]; then
-    info "theme: $variant (mode: $mode)"
+    pass "theme $variant, mode $mode"
   fi
 }
 
@@ -122,23 +125,35 @@ install_python() {
     uv tool install --quiet --upgrade --python "$PYTHON_VERSION" --managed-python "$tool" ||
       warn "$tool was not installed"
   done
-  info "python: $("$PYTHON_BIN/python3" --version) in $PYTHON_BIN"
+  pass "$("$PYTHON_BIN/python3" --version) in $(short_path "$PYTHON_BIN")"
 }
 
+read_python_mode() {
+  if [[ -r $STATE/python ]]; then cat "$STATE/python"; else echo managed; fi
+}
+
+# The check mark shows the Python that the terminal runs.
 show_python_status() {
-  local mode=managed
-  [[ -r $STATE/python ]] && mode="$(<"$STATE/python")"
-  echo "mode:     $mode"
-  echo "pinned:   $PYTHON_VERSION"
+  local active managed=' ' system=' ' other=' '
+  active="$(command -v python3 || echo none)"
+  case $active in
+    "$PYTHON_BIN/python3") managed=$GREEN$SIGN_GOOD ;;
+    /usr/bin/python3) system=$GREEN$SIGN_GOOD ;;
+    *) other=$GREEN$SIGN_GOOD ;;
+  esac
+  info "Python"
   if [[ -x $PYTHON_BIN/python3 ]]; then
-    echo "managed:  $("$PYTHON_BIN/python3" --version) ($PYTHON_BIN/python3)"
+    row "$managed" managed "$("$PYTHON_BIN/python3" --version), $(short_path "$PYTHON_BIN/python3")"
   else
-    echo "managed:  not installed (run: elivagar python managed)"
+    row "$managed" managed "not installed; run: elivagar python managed"
   fi
   if [[ -x /usr/bin/python3 ]]; then
-    echo "system:   $(/usr/bin/python3 --version 2>&1) (/usr/bin/python3)"
+    row "$system" system "$(/usr/bin/python3 --version 2>&1), /usr/bin/python3"
   fi
-  echo "active:   $(command -v python3 || echo none)"
+  if [[ $other != ' ' ]]; then
+    row "$other" other "$(short_path "$active")"
+  fi
+  note "mode $(read_python_mode), version $PYTHON_VERSION; a new terminal uses the mode"
 }
 
 manage_python() {
@@ -147,12 +162,12 @@ manage_python() {
       [[ -x $PYTHON_BIN/python3 ]] || install_python
       mkdir -p "$STATE"
       echo managed >"$STATE/python"
-      info "python: managed ($PYTHON_VERSION)"
+      pass "python $PYTHON_VERSION, managed by uv"
       ;;
     system)
       mkdir -p "$STATE"
       echo system >"$STATE/python"
-      info "python: system"
+      pass "python of the system"
       ;;
     install) install_python ;;
     status) show_python_status ;;
@@ -166,61 +181,142 @@ manage_python() {
 # ---------------------------------------------------------------- update
 update_all() {
   local zim_home="$DATA_HOME/zim"
+  banner "an update of the tools, Python and the zsh plugins"
+  STEPS=1
+  if has brew; then STEPS=$((STEPS + 1)); fi
+  if has zsh && [[ -e $zim_home/zimfw.zsh ]]; then STEPS=$((STEPS + 1)); fi
   if has brew; then
-    info "Homebrew packages"
+    step "Homebrew packages"
     brew update --quiet
-    brew bundle install --upgrade --file "$REPOSITORY/Brewfile" || warn "some packages were not updated"
+    if brew bundle install --upgrade --file "$REPOSITORY/Brewfile"; then
+      pass "every package of the Brewfile is up to date"
+    else
+      warn "some packages were not updated"
+    fi
   fi
-  info "Python $PYTHON_VERSION and its tools"
+  step "Python $PYTHON_VERSION and its tools"
   install_python || true
   if has zsh && [[ -e $zim_home/zimfw.zsh ]]; then
-    info "zsh plugins"
+    step "zsh plugins"
     # An older setup leaves modules that zimfw downloaded without git, and zimfw refuses to use them. "reinstall"
     # replaces only modules that fail its check. Other errors, such as a failed download, stay visible.
     # shellcheck disable=SC2016 # expanded by zsh
-    ELIVAGAR_HOME="$REPOSITORY" ZIM_HOME="$zim_home" ZDOTDIR="$CONFIG_HOME/zsh" zsh -fc '
+    if ELIVAGAR_HOME="$REPOSITORY" ZIM_HOME="$zim_home" ZDOTDIR="$CONFIG_HOME/zsh" zsh -fc '
       zimfw() { source $ZIM_HOME/zimfw.zsh "$@" }
       zstyle ":zim:zmodule" use git
       zimfw upgrade -q
       zimfw reinstall -q 2>&1 | grep -v "was not installed using git"
-      zimfw update -q && zimfw compile -q' || warn "the zsh plugins were not updated"
+      zimfw update -q && zimfw compile -q'; then
+      pass "zimfw and the modules of .zimrc"
+    else
+      warn "the zsh plugins were not updated"
+    fi
   fi
   if has bat; then
     bat cache --build >/dev/null
   fi
-  info "done; open a new terminal to use the new versions"
+  if ((WARNINGS)); then
+    box "$YELLOW" "$SIGN_WARNING" "Updated, with $WARNINGS warnings above" "a new terminal" "uses the new versions"
+  else
+    box "$GREEN" "$SIGN_GOOD" "Everything is up to date" "a new terminal" "uses the new versions"
+  fi
 }
 
 # ---------------------------------------------------------------- doctor
+# One line for each group, and one more for each problem. With --all every check has its line.
+TOOL_GROUPS=(
+  "shell|oh-my-posh atuin tmux fzf zoxide direnv"
+  "files|eza bat fd rg yazi fresh glow"
+  "git|git delta lazygit gh betterleaks"
+  "data|duckdb csvlens jnv jq yq sqlfluff harlequin"
+  "code|uv ruff ty just shellcheck shfmt hadolint yamlfmt markdownlint-cli2"
+  "docker|lazydocker dive"
+  "system|btop dust duf doggo xh hyperfine tldr"
+)
+CHECKED=0
+FAILED=0
+TOTAL=0
+SHOW_ALL=0
+PROBLEMS=()
+
+good() {
+  CHECKED=$((CHECKED + 1))
+  if ((SHOW_ALL)); then pass "$1"; fi
+}
+
+bad() {
+  CHECKED=$((CHECKED + 1))
+  PROBLEMS+=("$1")
+  if ((SHOW_ALL)); then fail "$1"; fi
+}
+
+# check_group <title> <summary> <function> [argument]...: the summary stands there when nothing is wrong.
+# Without one the line shows a meter and the number of good checks.
+check_group() {
+  local title=$1 summary=$2 sign=$GREEN$SIGN_GOOD problem count
+  shift 2
+  CHECKED=0
+  PROBLEMS=()
+  if ((SHOW_ALL)); then info "$title"; fi
+  "$@"
+  count=${#PROBLEMS[@]}
+  TOTAL=$((TOTAL + CHECKED))
+  FAILED=$((FAILED + count))
+  if ((SHOW_ALL)); then return; fi
+  if ((count)); then sign=$RED$SIGN_BAD; fi
+  if [[ -z $summary ]]; then
+    row "$sign" "$title" "$(meter "$((CHECKED - count))" "$CHECKED")$((CHECKED - count)) of $CHECKED"
+  elif ((count == 0)); then
+    row "$sign" "$title" "$summary"
+  elif ((count == 1)); then
+    row "$sign" "$title" "${PROBLEMS[0]}"
+    return
+  else
+    row "$sign" "$title" "$count problems"
+  fi
+  if ((count)); then
+    for problem in "${PROBLEMS[@]}"; do
+      printf '             %s%s%s\n' "$RED" "$problem" "$RESET"
+    done
+  fi
+}
+
+check_theme() {
+  if [[ -r $STATE/theme/elivagar.omp.json ]]; then
+    good "$(describe_theme)"
+  else
+    bad "no theme; run: elivagar dark"
+  fi
+}
+
+describe_theme() {
+  echo "$(basename "$(readlink "$STATE/theme" || echo none)"), mode $(cat "$STATE/variant" 2>/dev/null || echo unset)"
+}
+
 check_links() {
   local path target
   if [[ ! -r $STATE/links ]]; then
-    fail "no record of links; run ./install.sh"
+    bad "no record of links; run ./install.sh"
     return
   fi
   while IFS=$'\t' read -r path target _; do
     # `-` marks a file that the installer only moved away.
     [[ $target == - ]] && continue
     if [[ -L $path && $(readlink "$path") == "$target" && -e $path ]]; then
-      pass "$path"
+      good "$(short_path "$path")"
     else
-      fail "$path should link to $target"
+      bad "$(short_path "$path") should link to $(short_path "$target")"
     fi
   done <"$STATE/links"
 }
 
 check_tools() {
   local tool
-  local tools=(
-    oh-my-posh atuin tmux eza bat fd rg fzf zoxide yazi fresh glow git delta lazygit gh betterleaks
-    duckdb csvlens jnv jq yq xh uv ruff ty direnv just shellcheck shfmt hadolint yamlfmt
-    markdownlint-cli2 lazydocker dive btop dust duf doggo hyperfine tldr sqlfluff harlequin
-  )
-  for tool in "${tools[@]}"; do
+  for tool in "$@"; do
     if has "$tool"; then
-      pass "$tool"
+      good "$tool"
     else
-      fail "$tool is not installed"
+      bad "$tool is not installed"
     fi
   done
 }
@@ -229,44 +325,57 @@ check_font() {
   local directory
   for directory in "$HOME/Library/Fonts" /Library/Fonts "$DATA_HOME/fonts" /usr/share/fonts /usr/local/share/fonts; do
     if [[ -d $directory ]] && find "$directory" -name 'MapleMono-NF*' -print 2>/dev/null | grep -q .; then
-      pass "Maple Mono NF in $directory"
+      good "Maple Mono NF in $(short_path "$directory")"
       return
     fi
   done
-  fail "font Maple Mono NF is not installed"
+  bad "Maple Mono NF is not installed"
+}
+
+check_python() {
+  if [[ -x $PYTHON_BIN/python3 ]]; then
+    good "$("$PYTHON_BIN/python3" --version) managed by uv"
+  else
+    bad "Python $PYTHON_VERSION is not installed; run: elivagar python managed"
+  fi
 }
 
 run_doctor() {
-  info "theme"
-  if [[ -r $STATE/theme/elivagar.omp.json ]]; then
-    pass "$(basename "$(readlink "$STATE/theme")") (mode: $(cat "$STATE/variant" 2>/dev/null || echo unset))"
-  else
-    fail "no theme; run: elivagar dark"
-  fi
-  info "links"
-  check_links
-  info "tools"
-  check_tools
-  info "font"
-  check_font
-  info "python"
-  if [[ -x $PYTHON_BIN/python3 ]]; then
-    pass "$("$PYTHON_BIN/python3" --version) managed by uv"
-  else
-    fail "Python $PYTHON_VERSION is not installed; run: elivagar python managed"
-  fi
-  if ((FAILURES)); then
-    warn "$FAILURES checks failed"
+  local group tools title
+  case ${1:-} in
+    '') ;;
+    --all) SHOW_ALL=1 ;;
+    *)
+      show_usage >&2
+      return 2
+      ;;
+  esac
+  banner "a check of the whole setup"
+  ((SHOW_ALL)) || info "Setup"
+  check_group theme "$(describe_theme)" check_theme
+  check_group links "" check_links
+  check_group font "Maple Mono NF" check_font
+  check_group python "$("$PYTHON_BIN/python3" --version 2>/dev/null || true), managed by uv" check_python
+  ((SHOW_ALL)) || info "Tools"
+  for group in "${TOOL_GROUPS[@]}"; do
+    IFS=' ' read -r -a tools <<<"${group#*|}"
+    check_group "${group%%|*}" "" check_tools "${tools[@]}"
+  done
+  if ((FAILED)); then
+    title="$FAILED of $TOTAL checks failed"
+    box "$RED" "$SIGN_BAD" "$title" "./install.sh" "repairs links and packages" "elivagar doctor --all" "lists every check"
+    note "install.sh is in $(short_path "$REPOSITORY")"
     return 1
   fi
-  info "everything works"
+  box "$GREEN" "$SIGN_GOOD" "Everything works: $TOTAL checks passed"
 }
 
 case ${1:-} in
   dark | light | auto) switch_theme "$@" ;;
   update) update_all ;;
-  doctor) run_doctor ;;
+  doctor) run_doctor "${2:-}" ;;
   python) manage_python "${2:-}" ;;
+  '') show_overview ;;
   help | --help | -h) show_usage ;;
   *)
     show_usage >&2

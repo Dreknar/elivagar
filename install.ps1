@@ -68,13 +68,40 @@ if (Get-Command oh-my-posh -ErrorAction Ignore) {
 Remove-Variable elivagar_variant, elivagar_mode -ErrorAction Ignore
 '@
 
-function write_step([string] $text) { Write-Host '==> ' -ForegroundColor Cyan -NoNewline; Write-Host $text }
-function write_warning([string] $text) { Write-Host '==> ' -ForegroundColor Yellow -NoNewline; Write-Host $text }
+# The signs are numbers, because Windows PowerShell reads a script without a byte order mark as ANSI. The fonts of
+# the old console have all of them.
+$CHECK_MARK = [char] 0x221A
+
+function write_step([string] $text) {
+    Write-Host "`n> " -ForegroundColor Cyan -NoNewline
+    Write-Host $text -ForegroundColor White
+}
+function write_done([string] $text) {
+    Write-Host "  $CHECK_MARK " -ForegroundColor Green -NoNewline
+    Write-Host $text
+}
+function write_warning([string] $text) { Write-Host "  ! $text" -ForegroundColor Yellow }
+
+# A frame with a title and a second line.
+function write_box([string] $title, [string] $text, [string] $color) {
+    $width = [Math]::Max(58, [Math]::Max($title.Length, $text.Length) + 4)
+    $rule = [string] [char] 0x2500 * $width
+    $edge = [char] 0x2502
+    Write-Host "`n$([char] 0x250C)$rule$([char] 0x2510)" -ForegroundColor $color
+    foreach ($line in @(@($title, 'White'), @($text, 'Gray'))) {
+        Write-Host "$edge  " -ForegroundColor $color -NoNewline
+        Write-Host $line[0].PadRight($width - 2) -ForegroundColor $line[1] -NoNewline
+        Write-Host $edge -ForegroundColor $color
+    }
+    Write-Host "$([char] 0x2514)$rule$([char] 0x2518)" -ForegroundColor $color
+}
 
 # Runs the action, or only names it with -DryRun. The action sees the variables of this function before
 # those of its own function, so the names here must stay unique.
 function invoke_change([string] $change_title, [scriptblock] $change_action) {
-    if ($DryRun) { Write-Host "    would $change_title" } else { & $change_action }
+    if ($DryRun) { Write-Host "  - would $change_title"; return }
+    & $change_action
+    write_done $change_title
 }
 
 # --- Text files ---
@@ -467,6 +494,7 @@ function restore_terminal {
 # --- Main ---
 
 function install_all {
+    write_box 'Elivagar' 'The prompt and the colors for Windows' 'Cyan'
     install_prompt
     install_themes
     foreach ($shell in get_shells) {
@@ -475,10 +503,15 @@ function install_all {
     }
     if (-not $NoFont) { install_font }
     configure_terminal
-    if ($DryRun) { write_step 'nothing was changed' } else { write_step 'done; close Windows Terminal and open it again' }
+    if ($DryRun) {
+        write_box 'Nothing was changed' 'Run the script without -DryRun to do all of this.' 'Green'
+    } else {
+        write_box "$CHECK_MARK The prompt and the colors are ready" 'Close Windows Terminal and open it again.' 'Green'
+    }
 }
 
 function uninstall_all {
+    write_box 'Elivagar' 'Removal of the prompt and the colors' 'Cyan'
     restore_terminal
     foreach ($shell in get_shells) {
         if (-not (Test-Path -LiteralPath $shell.profile)) { continue }
@@ -495,7 +528,11 @@ function uninstall_all {
     invoke_change "delete $DATA_FOLDER and $FRAGMENT_FOLDER" {
         Remove-Item -Recurse -Force $DATA_FOLDER, $FRAGMENT_FOLDER -ErrorAction Ignore
     }
-    write_step "oh-my-posh is still installed; to remove it, run: winget uninstall $PACKAGE"
+    if ($DryRun) {
+        write_box 'Nothing was changed' 'Run the script without -DryRun to do all of this.' 'Green'
+    } else {
+        write_box "$CHECK_MARK Elivagar is removed" "oh-my-posh stays; to remove it: winget uninstall $PACKAGE" 'Green'
+    }
 }
 
 if (-not $env:LOCALAPPDATA) { throw 'This script is for Windows. On macOS and Linux, use install.sh.' }

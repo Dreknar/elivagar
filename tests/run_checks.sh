@@ -21,13 +21,16 @@ step "shell syntax"
 for file in config/zsh/.z* config/zsh/modules/*/init.zsh; do
   zsh --no-exec "$file"
 done
-bash -n install.sh bin/elivagar
+bash -n install.sh bin/elivagar scripts/messages.sh
 if command -v shellcheck >/dev/null; then
-  shellcheck install.sh bin/elivagar tests/run_checks.sh
+  shellcheck -x install.sh bin/elivagar scripts/messages.sh tests/run_checks.sh
 fi
 if command -v ruff >/dev/null; then
-  ruff check --quiet scripts
+  ruff check --quiet scripts bin/pretty tests
 fi
+
+step "pretty"
+python3 tests/test_pretty.py
 
 step "installation in a new home directory"
 export HOME="$SANDBOX/home"
@@ -58,6 +61,22 @@ step "zsh starts and the variants switch"
 "$HOME/.local/bin/elivagar" light >/dev/null
 output="$(zsh -ic 'print -r -- "$BAT_THEME|$aliases[gs]|$+functions[sql]"' 2>/dev/null | tail -1)"
 [[ $output == *'Elivagar Light|git status|1' ]] || abort "unexpected shell: $output"
+
+step "pretty output"
+# script gives the shell a terminal; its options differ on macOS.
+run_in_terminal() {
+  if [[ $OSTYPE == darwin* ]]; then
+    script -q /dev/null zsh -ic "$1" </dev/null 2>/dev/null
+  else
+    script -qec "zsh -ic '$1'" /dev/null </dev/null 2>/dev/null
+  fi
+}
+[[ "$(run_in_terminal 'df -h /')" == *╭* ]] || abort "df shows no table in a terminal"
+[[ "$(run_in_terminal 'ELIVAGAR_PRETTY=0; df -h /')" != *╭* ]] || abort "ELIVAGAR_PRETTY=0 is ignored"
+[[ "$(zsh -ic 'df -h /' 2>/dev/null)" != *╭* ]] || abort "df shows a table in a pipe"
+zsh -ic 'df /nonexistent' >/dev/null 2>&1 && abort "the exit code of df was lost"
+doctor="$("$HOME/.local/bin/elivagar" doctor 2>&1 || true)"
+[[ $doctor == *'✓ links '*' of '* && $doctor != *$'\033'* ]] || abort "unexpected doctor: $doctor"
 
 step "uninstallation"
 ./install.sh --uninstall >/dev/null

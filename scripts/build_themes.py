@@ -20,6 +20,7 @@ from tool_themes import (
     build_jnv,
     build_lazydocker,
     build_lazygit,
+    build_pretty,
     build_ripgrep,
     build_shell,
     build_tlrc,
@@ -56,6 +57,7 @@ def build_files():
             "jnv.toml": build_jnv(colors),
             "tlrc.toml": build_tlrc(colors),
             "ripgreprc": build_ripgrep(colors),
+            "pretty.json": to_json(build_pretty(colors)),
             "glow.json": to_json(build_glow(colors)),
             "fresh.json": to_json(build_fresh(colors)),
         }.items()})

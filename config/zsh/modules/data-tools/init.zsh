@@ -48,7 +48,7 @@ lint() {
         print -u2 "lint: no tool for $file"
         false
         ;;
-    esac || failed=1
+    esac && print -P "%F{green}✓%f ${file//\%/%%}" || { print -P "%F{red}✗%f ${file//\%/%%}"; failed=1 }
   done
   return $failed
 }

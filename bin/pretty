@@ -1,0 +1,403 @@
+#!/usr/bin/env python3
+"""Show data and command output in a readable form, in the colors of Elivagar.
+
+usage: pretty [options] [file...]
+       command | pretty [options]
+
+The kind of the text is found by the file name or by the text itself:
+  JSON, JSON lines, XML       indented and highlighted
+  CSV, TSV, command tables    a table with borders
+  env and key=value lines     two aligned columns
+  Markdown, diffs             rendered by glow and delta
+  other files                 highlighted by bat
+
+options:
+  --as <kind>    skip the detection: json, jsonl, xml, csv, tsv, table, env, markdown, diff, text
+  --plain        no colors
+  --help         show this text
+"""
+# Runs with the Python of macOS, 3.9, so that it works before uv installs a newer one.
+import csv
+import io
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import unicodedata
+from pathlib import Path
+
+KINDS = ("json", "jsonl", "xml", "csv", "tsv", "table", "env", "markdown", "diff", "text")
+SUFFIXES = {
+    ".json": "json", ".webmanifest": "json", ".jsonl": "jsonl", ".ndjson": "jsonl", ".xml": "xml", ".csv": "csv",
+    ".tsv": "tsv", ".md": "markdown", ".markdown": "markdown", ".diff": "diff", ".patch": "diff", ".env": "env",
+}
+THEME = Path.home() / ".local/state/elivagar/theme"
+MAXIMUM_ROWS = 500
+MINIMUM_COLUMN_WIDTH = 5
+NUMBER = re.compile(r"[-+]?[\d.,]+\s?([KMGTPE]i?)?[Bb]?%?")
+PERCENT = re.compile(r"\d+(\.\d+)?%")
+JSON_TOKEN = re.compile(r'"(?:[^"\\]|\\.)*"|[{}\[\]:,]|[^\s{}\[\]:,"]+')
+ESCAPE = re.compile(r"\x1b(\[[0-9;:?]*[A-Za-z]|\][^\x07\x1b]*(\x07|\x1b\\))")
+GOOD_WORDS = re.compile(r"(up|running|healthy|active|ok|ready|success|completed|true|yes)\b", re.IGNORECASE)
+BAD_WORDS = re.compile(r"(exited \([1-9]|dead|unhealthy|failed|error|crash|inactive|restarting)", re.IGNORECASE)
+# Used until a theme is active: the 16 colors of the terminal.
+TERMINAL_COLORS = {"line": "90", "header": "33", "muted": "90", "key": "34", "good": "32", "warning": "33", "bad": "31"}
+
+
+class Painter:
+    """Adds the colors of the active theme, or nothing when the output is not a terminal."""
+
+    def __init__(self, enabled):
+        self.enabled = enabled
+        self.codes = dict(TERMINAL_COLORS)
+        try:
+            for name, color in json.loads((THEME / "pretty.json").read_text()).items():
+                self.codes[name] = "38;2;" + ";".join(str(int(color[i:i + 2], 16)) for i in (1, 3, 5))
+        except (OSError, ValueError):
+            pass
+
+    def paint(self, text, name, bold=False):
+        if not self.enabled or not name or not text:
+            return text
+        return f"\x1b[{'1;' if bold else ''}{self.codes[name]}m{text}\x1b[0m"
+
+
+def get_width(text):
+    """Return the number of terminal cells of a text."""
+    return sum(0 if unicodedata.combining(c) else 2 if unicodedata.east_asian_width(c) in "WF" else 1 for c in text)
+
+
+def shorten(text, width):
+    if get_width(text) <= width:
+        return text
+    text = text[:width - 1]  # at most one character in each cell; command lines can be very long
+    while get_width(text) > width - 1:
+        text = text[:-1]
+    return text + "…"
+
+
+# --- Detection ---
+
+def is_json(text):
+    try:
+        json.loads(text)
+    except ValueError:
+        return False
+    return text[0] in "{["
+
+
+def is_json_lines(lines):
+    return len(lines) > 1 and lines[0][0] in "{[" and all(is_json(line.strip()) for line in lines[:20])
+
+
+def find_delimiter(lines):
+    """Return the delimiter that splits every line into the same number of cells."""
+    sample = lines[:20]
+    if ", " in lines[0]:  # a sentence
+        return None
+    for delimiter in "\t;,":
+        sizes = {len(row) for row in csv.reader(sample, delimiter=delimiter)}
+        if len(sample) > 1 and len(sizes) == 1 and sizes.pop() > 1:
+            return delimiter
+    return None
+
+
+def detect_kind(text):
+    lines = [line for line in text.splitlines() if line.strip()]
+    start = text.lstrip()
+    if is_json(start):
+        return "json"
+    if is_json_lines(lines):
+        return "jsonl"
+    if re.match(r"<(\?xml|(?!!DOCTYPE html|html)[A-Za-z][\w:.-]*[\s>/])", start) and start.rstrip().endswith(">"):
+        return "xml"
+    if re.match(r"(diff --git |--- .*\n\+\+\+ )", start):
+        return "diff"
+    if re.match(r"#{1,6} \S", start) and re.search(r"\n\s*\n", start):
+        return "markdown"
+    if all(re.match(r"[A-Za-z_][\w.]*=", line) for line in lines):
+        return "env"
+    if read_table(text):
+        return "table"
+    delimiter = find_delimiter(lines)
+    if delimiter:
+        return "tsv" if delimiter == "\t" else "csv"
+    return "text"
+
+
+# --- Command tables ---
+
+def read_disk_rows(lines):
+    """Read df: names of file systems and mount points may contain spaces."""
+    header = lines[0].replace("Mounted on", "Mounted_on").split()
+    middle = len(header) - 2
+    pattern = re.compile(r"(.*?)\s+" + r"(\S+)\s+" * middle + r"(/.*)")
+    rows = [[name.replace("_", " ") for name in header]]
+    for line in lines[1:]:
+        match = pattern.fullmatch(line.rstrip())
+        if not match:
+            return None
+        rows.append(list(match.groups()))
+    return rows
+
+
+def read_aligned_rows(lines):
+    """Read tables whose columns start below their header, like those of docker and kubectl."""
+    starts = [match.start() for match in re.finditer(r"(?:(?<=\s{2})|^)\S", lines[0])]
+    for line in lines[1:]:
+        if any(start < len(line) and start and line[start - 1] != " " for start in starts):
+            return None
+    bounds = list(zip(starts, starts[1:] + [None]))
+    return [[line[start:end].strip() for start, end in bounds] for line in lines]
+
+
+def read_spaced_rows(lines):
+    """Read tables with one word in each cell, like those of ps; the last cell takes the rest."""
+    header = lines[0].split()
+    rows = [line.split(None, len(header) - 1) for line in lines[1:]]
+    if header[0] == "total" and all(re.match(r"\w+:", line) for line in lines[1:]):  # free
+        header.insert(0, "")
+        rows = [line.split() for line in lines[1:]]
+        rows = [row + [""] * (len(header) - len(row)) for row in rows]
+    if any(len(row) != len(header) for row in rows):
+        return None
+    return [header, *rows]
+
+
+def read_table(text):
+    """Return the rows of a table printed by a command, or None when the text is something else."""
+    lines = [line.expandtabs() for line in text.splitlines() if line.strip()]
+    if len(lines) < 2:
+        return None
+    header = lines[0]
+    if "Mounted on" in header:
+        return read_disk_rows(lines)
+    words = header.split()
+    if words[0] != "total" and (header != header.upper() or len(words) < 2 or not re.search("[A-Z]{2}", header)):
+        return None
+    gaps = re.findall(r"(?<=\S)\s+(?=\S)", header)
+    has_wide_gaps = not header.startswith(" ") and sum(len(gap) > 1 for gap in gaps) * 2 > len(gaps)
+    return (read_aligned_rows(lines) if has_wide_gaps else None) or read_spaced_rows(lines)
+
+
+# --- Output ---
+
+def choose_color(cell, column):
+    if PERCENT.fullmatch(cell):
+        # A high share is good nowhere but in "available", which these commands show as a size.
+        share = float(cell[:-1])
+        return "bad" if share >= 90 else "warning" if share >= 75 else "good"
+    if BAD_WORDS.match(cell):
+        return "bad"
+    if GOOD_WORDS.match(cell):
+        return "good"
+    return "key" if column == 0 else None
+
+
+def fit_columns(widths, available):
+    """Make the widest columns narrower until the table fits."""
+    widths = list(widths)
+    while sum(widths) > available and max(widths) > MINIMUM_COLUMN_WIDTH:
+        widths[widths.index(max(widths))] -= 1
+    return widths
+
+
+def draw_table(rows, painter, width=None):
+    """Return a table with borders. Without a width nothing is shortened."""
+    header, *body = [[" ".join(cell.split()) for cell in row] for row in rows]
+    count = max(len(row) for row in [header, *body])
+    header, *body = [row + [""] * (count - len(row)) for row in [header, *body]]
+    columns = list(zip(header, *body))
+    numeric = [any(column[1:]) and all(NUMBER.fullmatch(cell) or cell in ("", "-") for cell in column[1:])
+               for column in columns]
+    widths = [max(map(get_width, column)) for column in columns]
+    if width:
+        widths = fit_columns(widths, width - 3 * count - 1)
+
+    def draw_rule(left, middle, right):
+        return painter.paint(left + middle.join("─" * (size + 2) for size in widths) + right, "line")
+
+    def draw_row(row, is_header=False):
+        cells = []
+        for index, cell in enumerate(row):
+            text = shorten(cell, widths[index])
+            padding = " " * (widths[index] - get_width(text))
+            color = "header" if is_header else choose_color(cell, index)
+            text = painter.paint(text, color, bold=is_header)
+            cells.append(f" {padding}{text} " if numeric[index] else f" {text}{padding} ")
+        edge = painter.paint("│", "line")
+        return edge + edge.join(cells) + edge
+
+    lines = [draw_rule("╭", "┬", "╮"), draw_row(header, True), draw_rule("├", "┼", "┤")]
+    lines += [draw_row(row) for row in body]
+    return "\n".join([*lines, draw_rule("╰", "┴", "╯")]) + "\n"
+
+
+def draw_variables(text, painter):
+    names, values = [], []
+    for line in text.splitlines():
+        name, separator, value = line.partition("=")
+        if line.startswith("#"):
+            return None
+        if separator and re.fullmatch(r"(export )?[A-Za-z_][\w.]*", name):
+            names.append(name)
+            values.append(value)
+        elif values:
+            values[-1] += "\n" + line  # the value continues
+        elif line:
+            return None
+    size = max(map(len, names), default=0)
+    return "".join(
+        f"{painter.paint(name.ljust(size), 'key')}  {value.replace(chr(10), chr(10) + ' ' * (size + 2))}\n"
+        for name, value in sorted(zip(names, values))
+    )
+
+
+def run_filter(command, text):
+    """Send a text through a program. Without the program the text stays as it is."""
+    if not shutil.which(command[0]):
+        return text
+    result = subprocess.run(command, input=text, stdout=subprocess.PIPE, encoding="utf-8", errors="replace")
+    return result.stdout if result.returncode == 0 else text
+
+
+def highlight(text, painter, *options):
+    if not painter.enabled:
+        return text
+    return run_filter(["bat", "--plain", "--paging=never", "--color=always", *options], text)
+
+
+def indent_xml(text):
+    from xml.dom import minidom
+    from xml.parsers.expat import ExpatError
+
+    if "<!ENTITY" in text:  # nested entities can grow without a limit
+        return text
+    try:
+        document = minidom.parseString(text.encode())
+    except (ExpatError, UnicodeEncodeError):
+        return text
+    lines = document.toprettyxml(indent="  ").splitlines()
+    if not text.lstrip().startswith("<?xml"):
+        lines = lines[1:]
+    return "\n".join(line for line in lines if line.strip()) + "\n"
+
+
+def indent_json(text):
+    """Change only the white space: numbers, escapes and repeated keys stay as they are."""
+    parts, level = [], 0
+    tokens = JSON_TOKEN.findall(text)
+    for index, token in enumerate(tokens):
+        following = tokens[index + 1] if index + 1 < len(tokens) else ""
+        if token in "{[":
+            level += 1
+            parts.append(token if following in "}]" else token + "\n" + "  " * level)
+        elif token in "}]":
+            level -= 1
+            is_empty = tokens[index - 1] in "{["
+            parts.append(token if is_empty else "\n" + "  " * level + token)
+        elif token == ",":
+            parts.append(",\n" + "  " * level)
+        else:
+            parts.append(": " if token == ":" else token)
+    return "".join(parts) + "\n"
+
+
+def read_delimited(text, kind):
+    lines = [line for line in text.splitlines() if line.strip()]
+    delimiter = "\t" if kind == "tsv" else find_delimiter(lines) or ","
+    return [row for row in csv.reader(io.StringIO(text, newline=""), delimiter=delimiter) if row]
+
+
+def render(text, kind, painter, width=None, name=None):
+    """Return the readable form of a text."""
+    if not text.strip():
+        return text
+    if kind == "json" and is_json(text.strip()):
+        return highlight(indent_json(text), painter, "--language=json")
+    if kind == "jsonl":
+        lines = [line for line in text.splitlines() if line.strip()]
+        if all(map(is_json, lines)):
+            return highlight("".join(map(indent_json, lines)), painter, "--language=json")
+    if kind == "xml":
+        return highlight(indent_xml(text), painter, "--language=xml")
+    if kind in ("csv", "tsv", "table"):
+        rows = read_table(text) if kind == "table" else read_delimited(text, kind)
+        if not rows:
+            return text
+        hidden = len(rows) - 1 - MAXIMUM_ROWS if width else 0
+        table = draw_table(rows[:MAXIMUM_ROWS + 1] if hidden > 0 else rows, painter, width)
+        return table + (painter.paint(f"{hidden} more rows\n", "muted") if hidden > 0 else "")
+    if kind == "env":
+        variables = draw_variables(text, painter)
+        if variables:
+            return variables
+    if kind == "markdown" and painter.enabled:
+        style = THEME / "glow.json"
+        options = [f"--style={style if style.exists() else 'auto'}", f"--width={width or 80}"]
+        return run_filter(["glow", *options, "-"], text)
+    if kind == "diff" and painter.enabled:
+        return run_filter(["delta", "--paging=never", f"--width={width or 80}"], text)
+    return highlight(text, painter, f"--file-name={name}" if name else "--language=log")
+
+
+def parse_arguments(arguments):
+    """Return the files, the forced kind and the color setting."""
+    files, kind, colors = [], None, True
+    arguments = iter(arguments)
+    for argument in arguments:
+        if argument in ("-h", "--help"):
+            print(__doc__.strip())
+            sys.exit()
+        elif argument == "--plain":
+            colors = False
+        elif argument == "--as":
+            kind = next(arguments, None)
+            if kind not in KINDS:
+                sys.exit(f"pretty: the kind must be one of: {', '.join(KINDS)}")
+        elif argument.startswith("-") and argument != "-":
+            sys.exit(f"pretty: unknown option {argument}; see pretty --help")
+        else:
+            files.append(argument)
+    return files, kind, colors
+
+
+def main():
+    files, forced_kind, colors = parse_arguments(sys.argv[1:])
+    if not files and sys.stdin.isatty():
+        sys.exit(__doc__.strip())
+    for stream in (sys.stdin, sys.stdout):
+        stream.reconfigure(encoding="utf-8", errors="surrogateescape")
+    is_terminal = sys.stdout.isatty()
+    painter = Painter(colors and is_terminal and not os.environ.get("NO_COLOR"))
+    width = shutil.get_terminal_size().columns if is_terminal else None
+    status = 0
+    for name in files or ["-"]:
+        try:
+            text = sys.stdin.read() if name == "-" else Path(name).read_text(encoding="utf-8", errors="surrogateescape")
+        except OSError as error:
+            print(f"pretty: {name}: {error.strerror}", file=sys.stderr)
+            status = 1
+            continue
+        if ESCAPE.search(text) and not forced_kind:
+            sys.stdout.write(text)  # a program has already colored it
+            continue
+        text = ESCAPE.sub("", text)
+        kind = forced_kind or SUFFIXES.get(Path(name).suffix.lower())
+        if not kind:
+            kind = detect_kind(text) if name == "-" and text.strip() else "text"
+        if len(files) > 1:
+            print(painter.paint(name, "header", bold=True))
+        sys.stdout.write(render(text, kind, painter, width, None if name == "-" else name))
+    return status
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except BrokenPipeError:
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+    except KeyboardInterrupt:
+        sys.exit(130)

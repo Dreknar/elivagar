@@ -397,6 +397,14 @@ def build_ripgrep(colors):
     return "\n".join([*lines, "--colors=match:style:bold"]) + "\n"
 
 
+def build_pretty(colors):
+    names = {
+        "line": "line", "header": "gold", "muted": "muted", "key": "blue",
+        "good": "green", "warning": "gold", "bad": "red",
+    }
+    return {key: colors[name] for key, name in names.items()}
+
+
 def build_iterm(variants):
     """Build one iTerm2 profile that follows the system appearance."""
     def component(color):
