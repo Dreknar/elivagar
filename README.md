@@ -235,7 +235,7 @@ git config --file ~/.config/git/config.local user.email "you@example.com"
 | `install.sh`, `install.ps1` | Installers for macOS and Linux, and for Windows |
 | `tests/` | Checks for the scripts and the installer |
 
-After a change of the palette or a script, run `python3 scripts/build_themes.py`. `tests/run_checks.sh` tests an installation and its removal in a temporary home directory; GitHub runs it on Ubuntu and macOS, and `tests/run_windows_checks.ps1` on Windows.
+After a change of the palette or a script, run `python3 scripts/build_themes.py`. `tests/run_checks.sh` tests an installation and its removal in a temporary home directory; GitHub runs it on Ubuntu and macOS, and `tests/run_powershell_checks.ps1` in Windows PowerShell and PowerShell 7.
 
 ## License
 
