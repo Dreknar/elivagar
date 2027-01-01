@@ -248,7 +248,7 @@ function test_prompt_version {
 
 function install_prompt {
     write_step 'oh-my-posh'
-    if (test_prompt_version) { return }
+    if (test_prompt_version) { write_done 'installed already'; return }
     $is_present = [bool] (Get-Command oh-my-posh -ErrorAction Ignore)
     $verb = if ($is_present) { 'upgrade' } else { 'install' }
     invoke_change "$verb oh-my-posh with winget" {
@@ -358,7 +358,7 @@ function test_font {
 
 function install_font {
     write_step "font $FONT_FACE"
-    if (test_font) { return }
+    if (test_font) { write_done 'installed already'; return }
     invoke_change "download $FONT_URL and install $($FONT_STYLES.Count) styles for this user" {
         $folder = Join-Path ([IO.Path]::GetTempPath()) "elivagar_$([guid]::NewGuid().ToString('N'))"
         New-Item -ItemType Directory $folder | Out-Null

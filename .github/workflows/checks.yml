@@ -22,6 +22,7 @@ jobs:
       matrix:
         shell: [powershell, pwsh]
     runs-on: windows-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - run: ${{ matrix.shell }} -NoProfile -ExecutionPolicy Bypass -File tests/run_windows_checks.ps1
