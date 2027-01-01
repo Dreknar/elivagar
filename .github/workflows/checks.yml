@@ -2,19 +2,18 @@ name: debug
 on: push
 jobs:
   debug:
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: [powershell, pwsh]
     runs-on: windows-latest
-    timeout-minutes: 6
+    timeout-minutes: 5
     steps:
+      - uses: actions/checkout@v7
       - shell: pwsh
         run: |
-          winget --version
-          $p = Start-Process winget -NoNewWindow -PassThru -ArgumentList 'install --exact --id JanDeDobbeleer.OhMyPosh --source winget --accept-package-agreements --accept-source-agreements --disable-interactivity'
-          "$(Get-Date -f T) exited: $($p.WaitForExit(60000))"
-          $env:Path += ";$env:LOCALAPPDATA\Microsoft\WindowsApps"
-          (Get-Command oh-my-posh -All).Source
-          Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'winget|posh|msi|Desktop' } | Select-Object ProcessId, ParentProcessId, Name, CommandLine | Format-List
-          foreach ($arguments in 'version', '--version') {
-            $q = Start-Process oh-my-posh -NoNewWindow -PassThru -ArgumentList $arguments -RedirectStandardOutput o.txt -RedirectStandardError e.txt
-            "$(Get-Date -f T) $arguments exited: $($q.WaitForExit(30000))"; Get-Content o.txt, e.txt
-          }
-          Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'winget|posh|msi|Desktop' } | Select-Object ProcessId, ParentProcessId, Name, CommandLine | Format-List
+          New-Item -ItemType Directory C:\posh | Out-Null
+          Invoke-WebRequest https://github.com/JanDeDobbeleer/oh-my-posh/releases/download/v33.6.1/posh-windows-amd64.exe -OutFile C:\posh\oh-my-posh.exe
+          C:\posh\oh-my-posh.exe version
+          Add-Content $env:GITHUB_PATH C:\posh
+      - run: ${{ matrix.shell }} -NoProfile -ExecutionPolicy Bypass -File tests/run_windows_checks.ps1
